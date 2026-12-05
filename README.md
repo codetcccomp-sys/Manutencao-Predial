@@ -3,13 +3,23 @@
 Sistema de abertura e acompanhamento de chamados de manutenção predial, com
 perfis de acesso, fluxo de atendimento auditado e relatórios de desempenho.
 
+> **Projeto interdisciplinar acadêmico, feito em equipe de 6 pessoas.**
+>
+> Minha parte ([Issamuel Amorim](https://www.linkedin.com/in/issamuel/)):
+>
+> - **Autenticação e controle de acesso no back-end**: JWT, bcrypt e middleware de autorização.
+> - **Interface em React**: rotas protegidas e integração com a API via Axios.
+> - **Modelagem do PostgreSQL**: enums, índices e triggers.
+>
+> Sistema no ar: <https://conserva-predial.vercel.app>
+
 - **Backend**: Node/Express, PostgreSQL, autenticação JWT
 - **Frontend**: React + Vite + Tailwind
 - **Hospedagem**: Vercel (duas aplicações) com PostgreSQL no Supabase
 
 ## Sobre o projeto
 
-**É um trabalho de conclusão de curso**, construído a partir do Termo de
+**É um projeto interdisciplinar acadêmico**, construído a partir do Termo de
 Abertura de Projeto v1.2. O sistema funciona e está no ar, mas não está em uso
 por nenhuma instituição.
 
