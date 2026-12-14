@@ -337,4 +337,19 @@ async function recusar(ids) {
   return rows.map((r) => r.id);
 }
 
-module.exports = { listar, buscarPorId, atualizar, anonimizar, aprovar, recusar };
+/**
+ * A própria pessoa troca o nome com que aparece nos chamados e na linha do tempo.
+ *
+ * Só o nome: perfil e situação mudam pela administração (`atualizar`). O histórico guarda a
+ * pessoa, não o nome escrito, então o nome novo vale também para o que ela já fez.
+ */
+async function atualizarProprioNome(id, nome) {
+  const { rows } = await pool.query(
+    `UPDATE usuario SET nome = $1 WHERE id = $2 AND ativo AND anonimizado_em IS NULL RETURNING ${CAMPOS}`,
+    [normalizarNome(nome), id]
+  );
+  if (!rows[0]) throw new AppError('Conta não encontrada.', 404, 'USUARIO_NAO_ENCONTRADO');
+  return rows[0];
+}
+
+module.exports = { listar, buscarPorId, atualizar, atualizarProprioNome, anonimizar, aprovar, recusar };

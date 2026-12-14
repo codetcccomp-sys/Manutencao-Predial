@@ -25,7 +25,7 @@ import { rotuloPerfil } from '../dominio/rotulos';
  * antes de a pessoa lê-los.
  */
 function MinhaConta() {
-  const { usuario, logout, concluirDoisFatores } = useAuth();
+  const { usuario, logout, concluirDoisFatores, atualizarNome } = useAuth();
   const recomendada = ['administrador', 'gestor'].includes(usuario?.perfil);
 
   const [situacao, setSituacao] = useState(null);
@@ -37,6 +37,8 @@ function MinhaConta() {
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
   const [copia, setCopia] = useState(''); // '' | 'copiada' | 'falhou'
+  const [nome, setNome] = useState(usuario?.nome ?? '');
+  const [salvandoNome, setSalvandoNome] = useState(false);
 
   const blocoAtivacao = useRef(null);
   const blocoCodigos = useRef(null);
@@ -159,6 +161,24 @@ function MinhaConta() {
     URL.revokeObjectURL(url);
   }
 
+  // O nome com que a pessoa aparece nos chamados. A tela não deixava trocar (09/12/2026).
+  async function salvarNome(e) {
+    e.preventDefault();
+    setErro('');
+    setAviso('');
+    setSalvandoNome(true);
+    try {
+      const { data } = await api.patch('/usuarios/me', { nome });
+      atualizarNome(data.usuario.nome);
+      setNome(data.usuario.nome);
+      setAviso('Nome atualizado.');
+    } catch (err) {
+      setErro(err.response?.data?.erro?.mensagem || 'Não foi possível trocar o nome.');
+    } finally {
+      setSalvandoNome(false);
+    }
+  }
+
   // "Sair de todos" encerra esta sessão também: entre o logout e o
   // redirecionamento da rota protegida, não há mais quem mostrar.
   if (!usuario) return null;
@@ -179,6 +199,26 @@ function MinhaConta() {
       )}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       {aviso && <Aviso tipo="sucesso">{aviso}</Aviso>}
+
+      {/* Com o 2FA pendente, a API só atende esta tela para ligar a verificação: o nome espera. */}
+      {!usuario.dois_fatores_pendente && (
+        <Cartao titulo="Seu nome">
+          <form onSubmit={salvarNome} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+            <Campo
+              rotulo="Nome"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              minLength={3}
+              maxLength={150}
+              autoComplete="name"
+              ajuda="É como você aparece nos chamados, comentários e avisos."
+            />
+            <Botao type="submit" carregando={salvandoNome} disabled={nome.trim() === usuario.nome}>
+              Salvar nome
+            </Botao>
+          </form>
+        </Cartao>
+      )}
 
       <Cartao
         titulo="Verificação em duas etapas"

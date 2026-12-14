@@ -697,7 +697,7 @@ todas exigem a sessão: o cookie `conserva_sessao` gravado pelo login (com
 | `GET POST` | `/chamados/:id/comentarios` | quem tem acesso ao chamado; em chamado encerrado, só leitura |
 | `GET POST DELETE` | `/chamados/:id/materiais` | gestão ou técnico designado, só com o atendimento aberto; cada lançamento entra no histórico (leitura: quem vê o chamado) |
 | `GET POST DELETE` | `/chamados/:id/anexos` | quem tem acesso ao chamado |
-| `GET` | `/usuarios/me` | o próprio usuário |
+| `GET PATCH` | `/usuarios/me` | o próprio usuário (`PATCH` só troca o nome, de 3 a 150 caracteres) |
 | `GET` | `/usuarios` | gestor, administrador |
 | `POST PATCH` | `/usuarios`, `/usuarios/:id` | administrador |
 | `POST` | `/usuarios/:id/anonimizar` | administrador (ver [docs/lgpd.md](docs/lgpd.md)) |

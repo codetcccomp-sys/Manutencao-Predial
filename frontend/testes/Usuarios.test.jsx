@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
@@ -8,8 +8,9 @@ vi.mock('../src/api/client', () => ({
 }));
 
 const usuarioAtual = { valor: { id: 1, nome: 'Ana', perfil: 'administrador' } };
+const atualizarNome = vi.fn();
 vi.mock('../src/context/AuthContext', () => ({
-  useAuth: () => ({ usuario: usuarioAtual.valor }),
+  useAuth: () => ({ usuario: usuarioAtual.valor, atualizarNome }),
 }));
 
 import api from '../src/api/client';
@@ -250,5 +251,41 @@ describe('Limite de anexos na tela de Usuários', () => {
 
     expect(await screen.findByRole('spinbutton', { name: 'Limite de anexos por chamado' })).toHaveValue(12);
     expect(screen.getByRole('heading', { name: 'Anexos por chamado' })).toBeInTheDocument();
+  });
+});
+
+describe('Trocar o nome de uma conta (administração)', () => {
+  it('abre com o nome atual, salva o novo e avisa', async () => {
+    const usuario = userEvent.setup();
+    montar();
+    api.patch.mockResolvedValueOnce({ data: { usuario: { ...PESSOAS[1], nome: 'Bruno Lima' } } });
+
+    await usuario.click((await screen.findAllByRole('button', { name: 'Trocar o nome de Bruno' }))[0]);
+    const janela = screen.getByRole('dialog');
+    const campo = within(janela).getByLabelText(/^Nome/);
+    expect(campo).toHaveValue('Bruno');
+    await usuario.clear(campo);
+    await usuario.type(campo, 'Bruno Lima');
+    await usuario.click(within(janela).getByRole('button', { name: 'Salvar' }));
+
+    expect(api.patch).toHaveBeenCalledWith('/usuarios/2', { nome: 'Bruno Lima' });
+    expect(await screen.findByText('Bruno agora aparece como Bruno Lima.')).toBeInTheDocument();
+    expect(atualizarNome).not.toHaveBeenCalled();
+  });
+
+  it('ao trocar o próprio nome, o cabeçalho acompanha', async () => {
+    const usuario = userEvent.setup();
+    montar();
+    api.patch.mockResolvedValueOnce({ data: { usuario: { ...PESSOAS[0], nome: 'Ana Paula' } } });
+
+    await usuario.click((await screen.findAllByRole('button', { name: 'Trocar o nome de Ana' }))[0]);
+    const janela = screen.getByRole('dialog');
+    const campo = within(janela).getByLabelText(/^Nome/);
+    await usuario.clear(campo);
+    await usuario.type(campo, 'Ana Paula');
+    await usuario.click(within(janela).getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByText('Ana agora aparece como Ana Paula.')).toBeInTheDocument();
+    expect(atualizarNome).toHaveBeenCalledWith('Ana Paula');
   });
 });

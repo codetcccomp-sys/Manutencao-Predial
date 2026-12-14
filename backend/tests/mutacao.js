@@ -321,6 +321,27 @@ const MUTACOES = [
     spec: 'tests/cadastroAprovacao.test.js',
   },
   {
+    descricao: 'nome próprio: nome comprido volta a chegar ao banco (500 no lugar de 422)',
+    arquivo: 'src/routes/usuarios.routes.js',
+    de: "  validate({ nome: { aparar: true, obrigatorio: true, tipo: 'string', minLength: 3, maxLength: 150 } }),",
+    para: "  validate({ nome: { aparar: true, obrigatorio: true, tipo: 'string', minLength: 3 } }),",
+    spec: 'tests/usuarios.test.js',
+  },
+  {
+    descricao: 'nome da conta: a administração volta a aceitar nome comprido (500 no lugar de 422)',
+    arquivo: 'src/routes/usuarios.routes.js',
+    de: "    nome: { aparar: true, tipo: 'string', minLength: 3, maxLength: 150 },",
+    para: "    nome: { aparar: true, tipo: 'string', minLength: 3 },",
+    spec: 'tests/usuarios.test.js',
+  },
+  {
+    descricao: 'nome próprio: espaços repetidos voltam a ser gravados',
+    arquivo: 'src/services/usuarios.service.js',
+    de: '    [normalizarNome(nome), id]\n',
+    para: '    [nome, id]\n',
+    spec: 'tests/usuarios.test.js',
+  },
+  {
     descricao: 'aprovação: a gestão passa a mudar a exigência',
     arquivo: 'src/routes/configuracao.routes.js',
     de: "router.patch('/', authorize('administrador'), configuracaoController.definir);",

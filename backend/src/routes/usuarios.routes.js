@@ -8,12 +8,21 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/me', usuariosController.me);
+
+// A própria pessoa corrige o nome com que aparece (em Minha conta). Só o nome:
+// perfil e situação continuam com a administração. Vem antes de `/:id`, que
+// recusaria "me" como identificador.
+router.patch(
+  '/me',
+  validate({ nome: { aparar: true, obrigatorio: true, tipo: 'string', minLength: 3, maxLength: 150 } }),
+  usuariosController.atualizarProprioNome
+);
 router.get('/', authorize('administrador', 'gestor'), usuariosController.listar);
 router.post(
   '/',
   authorize('administrador'),
   validate({
-    nome: { aparar: true, obrigatorio: true, tipo: 'string', minLength: 3 },
+    nome: { aparar: true, obrigatorio: true, tipo: 'string', minLength: 3, maxLength: 150 },
     email: { obrigatorio: true, tipo: 'string', email: true },
     senha: { obrigatorio: true, tipo: 'string', minLength: 10, maxLength: 200 },
     perfil: { obrigatorio: true, enum: ['solicitante', 'tecnico', 'gestor', 'administrador'] },
@@ -31,7 +40,7 @@ router.patch(
   '/:id',
   authorize('administrador'),
   validate({
-    nome: { aparar: true, tipo: 'string', minLength: 3 },
+    nome: { aparar: true, tipo: 'string', minLength: 3, maxLength: 150 },
     perfil: { enum: ['solicitante', 'tecnico', 'gestor', 'administrador'] },
     ativo: { tipo: 'boolean' },
   }),

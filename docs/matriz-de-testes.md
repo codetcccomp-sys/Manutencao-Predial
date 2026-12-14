@@ -71,6 +71,16 @@ passam no CI e falham também sem a mudança em curso, então a causa é do ambi
 | Google | O Google não dispensa o código do 2FA | `backend/tests/loginGoogle.test.js` | com duas etapas ligadas, o Google não dispensa o código |
 | Contas | O último administrador não sai | `backend/tests/usuarios.test.js` | impede remover o último administrador ativo |
 | Contas | Gestor não cria usuário | `backend/tests/usuarios.test.js` | gestor não cria usuário |
+| Contas | A pessoa troca o próprio nome, aparado | `backend/tests/usuarios.test.js` | qualquer perfil troca o próprio nome, aparado |
+| Contas | Trocar o próprio nome não muda perfil nem situação | `backend/tests/usuarios.test.js` | só troca o nome: perfil e situação enviados junto são ignorados |
+| Contas | Nome curto, vazio ou ausente é 422 | `backend/tests/usuarios.test.js` | nome curto, vazio ou ausente é 422, e o nome não muda |
+| Contas | Nome com mais de 150 caracteres é 422, não 500 (próprio) | `backend/tests/usuarios.test.js` | na troca do próprio nome |
+| Contas | Nome com mais de 150 caracteres é 422, não 500 (administração) | `backend/tests/usuarios.test.js` | quando a administração renomeia |
+| Contas | Nome com mais de 150 caracteres é 422, não 500 (cadastro público) | `backend/tests/usuarios.test.js` | no cadastro público |
+| Contas | Minha conta troca o nome, e o cabeçalho e o aparelho acompanham | `frontend/testes/NomeDaConta.test.jsx` | salva o nome novo, e a conta guardada no aparelho acompanha |
+| Contas | Com o 2FA pendente, o nome espera | `frontend/testes/NomeDaConta.test.jsx` | com a verificação em duas etapas pendente, o nome espera |
+| Contas | A administração troca o nome de uma conta | `frontend/testes/Usuarios.test.jsx` | abre com o nome atual, salva o novo e avisa |
+| Contas | Trocar o próprio nome pela administração atualiza o cabeçalho | `frontend/testes/Usuarios.test.jsx` | ao trocar o próprio nome, o cabeçalho acompanha |
 | LGPD | Anonimizar preserva o chamado | `backend/tests/anonimizacao.test.js` | preserva o chamado que a pessoa abriu |
 | LGPD | Ninguém anonimiza a si mesmo | `backend/tests/anonimizacao.test.js` | ninguém anonimiza a própria conta |
 
@@ -497,7 +507,7 @@ com o que cobre.
 | `frontend/testes/RegrasDeDistribuicao.test.jsx` | A tela das regras de distribuição |
 | `frontend/testes/RotaProtegida.test.jsx` | Rota protegida e o endereço de volta após o login |
 | `frontend/testes/TelasPorPerfil.test.jsx` | Qual tela inicial cada perfil recebe |
-| `frontend/testes/Usuarios.test.jsx` | Seletor de perfil e anonimização na tela |
+| `frontend/testes/Usuarios.test.jsx` | Seletor de perfil, troca de nome e anonimização na tela |
 | `frontend/testes/animacao.test.jsx` | Movimento reduzido, número animado e entrada |
 | `frontend/testes/atendimento.test.js` | Os minutos sem atendimento em palavras |
 | `frontend/testes/client.test.js` | O cliente da API: sessão vencida, download e sem conexão |

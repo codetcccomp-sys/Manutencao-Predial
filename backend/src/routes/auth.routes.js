@@ -12,7 +12,7 @@ const router = Router();
 router.post(
   '/registrar',
   validate({
-    nome: { aparar: true, obrigatorio: true, tipo: 'string', minLength: 3 },
+    nome: { aparar: true, obrigatorio: true, tipo: 'string', minLength: 3, maxLength: 150 },
     email: { obrigatorio: true, tipo: 'string', email: true },
     senha: { obrigatorio: true, tipo: 'string', minLength: 10, maxLength: 200 },
   }),
