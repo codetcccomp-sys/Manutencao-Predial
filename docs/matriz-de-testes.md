@@ -39,6 +39,12 @@ passam no CI e falham também sem a mudança em curso, então a causa é do ambi
 | RF01 | Senha errada não entra | `backend/tests/auth.test.js` | rejeita senha incorreta |
 | RF01 | Cinco falhas por e-mail bloqueiam o login | `backend/tests/rateLimit.test.js` | bloqueia com 429 após o limite de falhas do e-mail e informa Retry-After |
 | RF01 | Ataque espalhado por vários e-mails cai no limite por IP | `backend/tests/rateLimit.test.js` | limita por IP quando o ataque espalha as tentativas por vários e-mails |
+| Segurança | Teto geral por conta: passou de 300 pedidos no minuto, 429 com Retry-After | `backend/tests/limiteDaConta.test.js` | até o teto, atende; passou dele, 429 com o tempo de espera |
+| Segurança | O teto vale para escrita, e o pedido recusado não é feito | `backend/tests/limiteDaConta.test.js` | vale para escrita também, e o pedido recusado não chega a ser feito |
+| Segurança | O teto é por conta | `backend/tests/limiteDaConta.test.js` | é por conta: o excesso de uma não trava a outra |
+| Segurança | O minuto seguinte começa do zero | `backend/tests/limiteDaConta.test.js` | o minuto seguinte começa do zero |
+| Segurança | Token inválido não gasta vaga | `backend/tests/limiteDaConta.test.js` | token inválido não conta: não gasta a vaga de ninguém |
+| Segurança | Contador fora do ar não derruba o sistema | `backend/tests/limiteDaConta.test.js` | contador fora do ar (tabela ainda não criada em produção) deixa o pedido passar |
 | RF01 | A recusa não revela se o e-mail existe | `backend/tests/rateLimit.test.js` | responde o mesmo corpo para e-mail inexistente e para senha errada |
 | RF01 | O cadastro responde igual para e-mail novo e repetido | `backend/tests/cadastroSeguro.test.js` | e-mail novo e repetido voltam o mesmo status e o mesmo corpo, sem conta nem token |
 | RF01 | O e-mail repetido faz o mesmo trabalho do novo (o tempo não o denuncia) | `backend/tests/cadastroSeguro.test.js` | o pedido repetido faz o mesmo trabalho do novo: o tempo não conta o que o corpo esconde |

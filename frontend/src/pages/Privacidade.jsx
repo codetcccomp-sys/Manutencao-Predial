@@ -54,7 +54,8 @@ function Privacidade() {
             <strong>Tentativas de entrar:</strong> o e-mail e o endereço de rede (IP) de cada
             tentativa, inclusive de quem errou a senha, para barrar quem tenta adivinhá-la. No pedido
             de troca de senha, também o IP. Em cada pedido de cadastro, só o IP (sem o e-mail), para
-            barrar cadastros em massa.
+            barrar cadastros em massa. Com você conectado, quantos pedidos sua conta fez a cada minuto
+            (só o número, sem o que foi pedido), para barrar uso automatizado em excesso.
           </li>
           <li>
             <strong>Erros do sistema:</strong> quando algo falha por defeito nosso, no servidor ou na
@@ -112,6 +113,7 @@ function Privacidade() {
       <Secao titulo="Por quanto tempo">
         <ul className={LISTA}>
           <li>Tentativas de entrar e pedidos de cadastro (o IP): apagadas em 24 horas. Pedidos de troca de senha: em 7 dias.</li>
+          <li>Contagem de pedidos por minuto da conta: apagada em 1 hora.</li>
           <li>Pedido de cadastro recusado: apagado na hora da recusa.</li>
           <li>Erros técnicos do sistema: apagados em 30 dias. Contadores de uso e desempenho: em 90 dias.</li>
           <li>

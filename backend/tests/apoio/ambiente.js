@@ -9,3 +9,7 @@
  */
 process.env.CADASTRO_MAX_POR_IP = '1000000';
 process.env.CADASTRO_MAX_POR_DIA = '1000000';
+
+// O teto geral por conta (middlewares/limiteDaConta.js) segue o mesmo caminho: as suítes fazem
+// centenas de pedidos por minuto com a mesma conta. Só tests/limiteDaConta.test.js o aperta.
+process.env.API_MAX_POR_MINUTO = '1000000';

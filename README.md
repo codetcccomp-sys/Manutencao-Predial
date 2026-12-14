@@ -354,6 +354,10 @@ O que o código faz, e onde procurar:
   deploy). A alternativa, `sslmode=require`, criptografa mas não confere quem
   está do outro lado.
 - **Anexos** conferidos pelo conteúdo do arquivo, não pelo tipo declarado.
+- **Teto geral por conta**: atrás do login, 300 pedidos por minuto por conta (`API_MAX_POR_MINUTO` ajusta;
+  migração 033, só o número de pedidos por minuto, apagado em 1 hora), 429 `LIMITE_DE_PEDIDOS` com
+  `Retry-After` depois. Conta no banco porque na Vercel cada instância teria a sua memória; contador fora
+  do ar (inclusive antes da migração) deixa o pedido passar.
 - **Cadastro público** (`POST /auth/registrar`) com três travas. **Teto**: 10 pedidos por IP por hora e
   200 por dia (`CADASTRO_MAX_POR_IP` e `CADASTRO_MAX_POR_DIA` os ajustam; migração 029, só o IP é
   guardado, 24 horas), 429 `MUITOS_CADASTROS` depois; contador fora do ar não derruba o cadastro.

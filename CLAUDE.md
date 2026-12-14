@@ -176,6 +176,9 @@ Dependem de decisão do dono do projeto antes de qualquer código:
   e numa API que o confirma em `/health/db`; endereço novo do site da demo entra em
   `ORIGENS_EXTRAS` da API e em `demo/frontend/vercel.json`, nunca em `DOMINIOS_FIXOS`.
   `reiniciar-demonstracao.sql` apaga o schema inteiro e só roda no banco marcado.
+- **Teto geral por conta** (`middlewares/limiteDaConta.js`, chamado dentro de `authenticate`, migração 033): 300
+  pedidos por minuto por conta, 429 `LIMITE_DE_PEDIDOS`. As suítes rodam com ele aberto (`tests/apoio/ambiente.js`);
+  só `limiteDaConta.test.js` aperta. Antes de `npm run migrate` na produção, o contador falha em silêncio e não limita.
 - **Erros de servidor (5xx) ficam em `erro_aplicacao`** (migração 028), porque na Vercel Hobby os logs
   duram 1 hora. Sem usuário, IP, query string nem corpo; e-mail na mensagem sai mascarado; 30 dias; teto
   de 100 por minuto. Só o administrador lê (`GET /operacao/erros`, tela de Usuários). Mexeu no que ela
