@@ -21,7 +21,9 @@ updates:
         update-types: [minor, patch]
     # O pdfkit 0.21 passou a depender do fontkit só em ESM (`import` no index.js). O Node 22/24
     # carregaria, mas o Jest 29 não: 55 das 71 suítes falham ao subir (PR #118, 23/11/2026).
-    # Fica na 0.20 até o Jest ir para a 30 (PR #40) ou o pdfkit voltar a publicar CommonJS.
+    # O Jest 30 (17/12/2026) também não resolve: ele só carrega ESM por `require` no Node 24.9+, e o
+    # CI testa o Node 22 (`engines`). Fica na 0.20 até o Node 22 sair do `engines` ou o pdfkit
+    # voltar a publicar CommonJS.
     ignore:
       - dependency-name: pdfkit
         versions: ['0.21.x']
