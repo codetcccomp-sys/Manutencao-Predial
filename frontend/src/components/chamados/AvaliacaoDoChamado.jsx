@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import api from '../../api/client';
 import { registrarAcao } from '../../monitoramento';
 
@@ -11,17 +11,11 @@ const NOTAS = { 5: '5 – Ótimo', 4: '4 – Bom', 3: '3 – Regular', 2: '2 –
  */
 export function FormularioDeAvaliacao({ chamado, iniciarAcao, setAviso, setErro, carregar }) {
   const id = chamado.id;
-  const [nota, setNota] = useState(5);
-  const [comentarioAvaliacao, setComentarioAvaliacao] = useState('');
-
-  // Quem já avaliou reencontra a própria nota e o comentário, e não um
-  // formulário zerado que parece dizer que nada foi enviado.
-  useEffect(() => {
-    if (chamado.avaliacao) {
-      setNota(chamado.avaliacao.nota);
-      setComentarioAvaliacao(chamado.avaliacao.comentario ?? '');
-    }
-  }, [chamado]);
+  // Quem já avaliou reencontra a própria nota e o comentário, e não um formulário zerado que
+  // parece dizer que nada foi enviado. Já no primeiro desenho: preencher por efeito mostrava
+  // "5" por um instante (e, com o React 19, ainda no momento em que o teste olhava).
+  const [nota, setNota] = useState(chamado.avaliacao?.nota ?? 5);
+  const [comentarioAvaliacao, setComentarioAvaliacao] = useState(chamado.avaliacao?.comentario ?? '');
 
   async function avaliar(e) {
     e.preventDefault();

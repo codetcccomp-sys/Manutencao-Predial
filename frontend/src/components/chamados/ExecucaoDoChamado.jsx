@@ -6,8 +6,10 @@ import api from '../../api/client';
  */
 function ExecucaoDoChamado({ chamado, iniciarAcao, setAviso, setErro, carregar }) {
   const id = chamado.id;
-  const [diagnostico, setDiagnostico] = useState('');
-  const [tempoEmpregado, setTempoEmpregado] = useState('');
+  const [diagnostico, setDiagnostico] = useState(chamado.diagnostico ?? '');
+  const [tempoEmpregado, setTempoEmpregado] = useState(
+    chamado.tempo_empregado_minutos ? String(chamado.tempo_empregado_minutos) : ''
+  );
 
   // A cada recarga, o formulário mostra o que está registrado.
   useEffect(() => {

@@ -2159,15 +2159,15 @@ const MUTACOES = [
   {
     descricao: "RF09: quem já avaliou reencontra a nota zerada",
     arquivo: 'src/components/chamados/AvaliacaoDoChamado.jsx',
-    de: "      setNota(chamado.avaliacao.nota);\n",
-    para: "",
+    de: "useState(chamado.avaliacao?.nota ?? 5)",
+    para: "useState(5)",
     spec: "testes/ChamadoDetalhe.test.jsx",
   },
   {
     descricao: "RF09: quem já avaliou reencontra o comentário vazio",
     arquivo: 'src/components/chamados/AvaliacaoDoChamado.jsx',
-    de: "      setComentarioAvaliacao(chamado.avaliacao.comentario ?? '');\n",
-    para: "",
+    de: "useState(chamado.avaliacao?.comentario ?? '')",
+    para: "useState('')",
     spec: "testes/ChamadoDetalhe.test.jsx",
   },
   {
