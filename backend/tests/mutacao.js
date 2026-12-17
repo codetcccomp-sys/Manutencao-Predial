@@ -1551,6 +1551,13 @@ const MUTACOES = [
     spec: "tests/entradaMalformada.test.js",
   },
   {
+    descricao: 'empacotamento: as fontes do pdfkit voltam a ficar fora da função publicada (PDF com 500)',
+    arquivo: 'vercel.json',
+    de: '"includeFiles": "node_modules/pdfkit/js/standard-fonts/**"',
+    para: '"includeFiles": "node_modules/nada/**"',
+    spec: 'tests/empacotamento.test.js',
+  },
+  {
     descricao: "entrada: no Express 5, pedido sem corpo volta a responder 500",
     arquivo: "src/app.js",
     de: "  if (req.body === undefined) req.body = {};\n",
