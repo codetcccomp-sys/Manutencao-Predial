@@ -55,9 +55,9 @@ function Barra({ rotulo, valor, total }) {
           {valor} ({porcento}%)
         </span>
       </div>
-      <div className="h-2 bg-neutro-tenue rounded overflow-hidden">
+      <div className="h-2 bg-neutro-tenue rounded-sm overflow-hidden">
         <div
-          className="h-full bg-navy rounded transition-[width] duration-700 ease-out"
+          className="h-full bg-navy rounded-sm transition-[width] duration-700 ease-out"
           style={{ width: `${largura}%` }}
         />
       </div>
@@ -197,7 +197,7 @@ function Relatorios() {
             type="date"
             value={de}
             onChange={(e) => setDe(e.target.value)}
-            className="min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+            className="min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
           />
         </div>
         <div className="grid gap-1">
@@ -209,7 +209,7 @@ function Relatorios() {
             type="date"
             value={ate}
             onChange={(e) => setAte(e.target.value)}
-            className="min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+            className="min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
           />
         </div>
         {(de || ate) && (
@@ -228,14 +228,14 @@ function Relatorios() {
           <button
             onClick={() => exportar('pdf', '/relatorios/exportar/resumo.pdf')}
             disabled={Boolean(baixando)}
-            className="alvo-toque inline-flex items-center justify-center rounded bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2 disabled:opacity-60"
+            className="alvo-toque inline-flex items-center justify-center rounded-sm bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2 disabled:opacity-60"
           >
             {baixando === 'pdf' ? 'Gerando...' : 'Baixar PDF'}
           </button>
           <button
             onClick={() => exportar('csv', '/relatorios/exportar/chamados.csv')}
             disabled={Boolean(baixando)}
-            className="alvo-toque inline-flex items-center justify-center rounded border border-borda-forte bg-superficie px-4 py-2.5 text-sm font-medium text-navy transition-colors hover:bg-fundo disabled:opacity-60"
+            className="alvo-toque inline-flex items-center justify-center rounded-sm border border-borda-forte bg-superficie px-4 py-2.5 text-sm font-medium text-navy transition-colors hover:bg-fundo disabled:opacity-60"
           >
             {baixando === 'csv' ? 'Gerando...' : 'Baixar planilha'}
           </button>
@@ -465,13 +465,13 @@ function Relatorios() {
                         max={8760}
                         defaultValue={s.prazo_horas}
                         onBlur={(e) => salvarPrazo(s.prioridade, e.target.value, s.prazo_horas)}
-                        className="border rounded px-2 py-1 w-24"
+                        className="border rounded-sm px-2 py-1 w-24"
                       />
                       <select
                         aria-label={`Contagem do prazo ${rotuloPrioridade(s.prioridade)}`}
                         value={s.contagem ?? 'corridas'}
                         onChange={(e) => alterarSla(s.prioridade, { contagem: e.target.value })}
-                        className="border rounded px-2 py-1 text-xs"
+                        className="border rounded-sm px-2 py-1 text-xs"
                       >
                         <option value="corridas">horas corridas</option>
                         <option value="uteis">horas úteis</option>

@@ -45,7 +45,7 @@ export function FormularioDeAvaliacao({ chamado, iniciarAcao, setAviso, setErro,
       </div>
       <label className="grid gap-1 text-sm text-tinta">
         Nota do atendimento
-        <select value={nota} onChange={(e) => setNota(e.target.value)} className="alvo-toque w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm">
+        <select value={nota} onChange={(e) => setNota(e.target.value)} className="alvo-toque w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm">
           {[5, 4, 3, 2, 1].map((n) => (
             <option key={n} value={n}>{NOTAS[n]}</option>
           ))}
@@ -58,10 +58,10 @@ export function FormularioDeAvaliacao({ chamado, iniciarAcao, setAviso, setErro,
           maxLength={1000}
           value={comentarioAvaliacao}
           onChange={(e) => setComentarioAvaliacao(e.target.value)}
-          className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
         />
       </label>
-      <button className="alvo-toque inline-flex items-center justify-center justify-self-start rounded bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+      <button className="alvo-toque inline-flex items-center justify-center justify-self-start rounded-sm bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
         {chamado.avaliacao ? 'Atualizar avaliação' : 'Confirmar e enviar avaliação'}
       </button>
     </form>
@@ -79,7 +79,7 @@ export function AvaliacaoDoSolicitante({ avaliacao }) {
         <strong>{avaliacao.nota} de 5</strong> ({NOTAS[avaliacao.nota]?.split(' – ')[1]}).
       </p>
       {avaliacao.comentario && (
-        <p className="text-sm text-tinta-2 whitespace-pre-wrap break-words">“{avaliacao.comentario}”</p>
+        <p className="text-sm text-tinta-2 whitespace-pre-wrap wrap-break-word">“{avaliacao.comentario}”</p>
       )}
     </div>
   );

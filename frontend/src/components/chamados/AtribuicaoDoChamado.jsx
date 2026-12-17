@@ -72,7 +72,7 @@ function AtribuicaoDoChamado({ chamado, podeGerenciar, ehReatribuicao, iniciarAc
                opção mais larga, e as opções trazem nome e e-mail. Como
                item de grid ele não encolhia abaixo disso, e um e-mail
                comprido esticava a página inteira no celular. */
-            className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
           >
             <option value="">Selecione o técnico</option>
             {tecnicosDisponiveis.map((t) => (
@@ -90,11 +90,11 @@ function AtribuicaoDoChamado({ chamado, podeGerenciar, ehReatribuicao, iniciarAc
               value={justificativaAtribuicao}
               onChange={(e) => setJustificativaAtribuicao(e.target.value)}
               placeholder="Por que o responsável está mudando?"
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           )}
 
-          <button className="alvo-toque inline-flex items-center justify-center rounded bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+          <button className="alvo-toque inline-flex items-center justify-center rounded-sm bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
             {ehReatribuicao ? 'Reatribuir' : 'Atribuir'}
           </button>
         </>

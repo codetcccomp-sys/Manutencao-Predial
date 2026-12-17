@@ -22,7 +22,7 @@ function PedidoEnviado({ children, acao }) {
   return (
     <main className="min-h-screen bg-fundo flex items-center justify-center px-4 py-8">
       <div className="bg-superficie rounded-lg border border-borda shadow-sm p-8 w-full max-w-sm grid gap-4">
-        <h1 ref={titulo} tabIndex={-1} className="text-xl font-bold text-navy outline-none">
+        <h1 ref={titulo} tabIndex={-1} className="text-xl font-bold text-navy outline-hidden">
           Pedido enviado
         </h1>
         <Aviso tipo="sucesso">{children}</Aviso>

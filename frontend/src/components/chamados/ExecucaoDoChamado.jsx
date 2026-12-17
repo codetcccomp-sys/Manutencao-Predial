@@ -43,7 +43,7 @@ function ExecucaoDoChamado({ chamado, iniciarAcao, setAviso, setErro, carregar }
           value={diagnostico}
           onChange={(e) => setDiagnostico(e.target.value)}
           placeholder="O que foi constatado no local"
-          className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
         />
       </label>
 
@@ -54,11 +54,11 @@ function ExecucaoDoChamado({ chamado, iniciarAcao, setAviso, setErro, carregar }
           min={1}
           value={tempoEmpregado}
           onChange={(e) => setTempoEmpregado(e.target.value)}
-          className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+          className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
         />
       </label>
 
-      <button className="alvo-toque inline-flex items-center justify-center justify-self-start rounded bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+      <button className="alvo-toque inline-flex items-center justify-center justify-self-start rounded-sm bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
         Salvar execução
       </button>
     </form>

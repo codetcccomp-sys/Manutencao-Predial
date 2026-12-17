@@ -42,9 +42,9 @@ function ReaberturaDoChamado({ chamado, foraDaJanelaDeReabertura, iniciarAcao, s
         value={justificativaReabertura}
         onChange={(e) => setJustificativaReabertura(e.target.value)}
         placeholder="Por que o atendimento não resolveu?"
-        className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+        className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
       />
-      <button className="alvo-toque inline-flex items-center justify-center justify-self-start rounded bg-amber px-6 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90">
+      <button className="alvo-toque inline-flex items-center justify-center justify-self-start rounded-sm bg-amber px-6 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90">
         Reabrir
       </button>
     </form>

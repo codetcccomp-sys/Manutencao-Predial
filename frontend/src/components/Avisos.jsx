@@ -148,7 +148,7 @@ function Avisos() {
       <button
         ref={botao}
         onClick={alternar}
-        className="relative rounded px-2 py-1 hover:bg-navy-2"
+        className="relative rounded-sm px-2 py-1 hover:bg-navy-2"
         aria-label={naoLidas > 0 ? `Avisos: ${naoLidas} não lidos` : 'Avisos'}
         aria-expanded={aberto}
       >

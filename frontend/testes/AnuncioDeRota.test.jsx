@@ -155,7 +155,7 @@ describe('foco ao trocar de tela', () => {
     expect(document.activeElement).toBe(titulo);
     // Focável só por código: não entra na ordem do Tab, e não ganha anel.
     expect(titulo).toHaveAttribute('tabindex', '-1');
-    expect(titulo.className).toContain('outline-none');
+    expect(titulo.className).toContain('outline-hidden');
   });
 
   it('trocar só a query (?aba=) na mesma tela não tira o foco de onde a pessoa estava', async () => {

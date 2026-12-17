@@ -109,7 +109,7 @@ function MinhaFila() {
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
       <Regiao carregando={carregando} refRegiao={refLista}>
-        {carregando && <Esqueleto linhas={4} altura="h-[5.5rem]" />}
+        {carregando && <Esqueleto linhas={4} altura="h-22" />}
 
         {!carregando && vazia && (
           <EstadoVazio

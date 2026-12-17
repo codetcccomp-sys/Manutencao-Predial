@@ -21,7 +21,7 @@ export default function EscolhaUnica({ pergunta, opcoes, valor, onChange, ajuda 
         {opcoes.map((opcao) => (
           <label
             key={opcao.valor}
-            className="flex min-h-11 items-center gap-3 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm text-tinta cursor-pointer has-[:checked]:border-navy has-[:checked]:bg-superficie-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy"
+            className="flex min-h-11 items-center gap-3 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm text-tinta cursor-pointer has-checked:border-navy has-checked:bg-superficie-2 has-focus-visible:outline-solid has-focus-visible:outline-2 has-focus-visible:outline-navy"
           >
             <input
               type="radio"

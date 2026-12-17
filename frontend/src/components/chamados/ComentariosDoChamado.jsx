@@ -91,12 +91,12 @@ function ComentariosDoChamado({ chamado, usuario, encerrado, iniciarAcao, setAvi
               value={novoComentario}
               onChange={(e) => setNovoComentario(e.target.value)}
               placeholder="Escreva um comentário"
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
           <button
             disabled={enviandoComentario || !novoComentario.trim()}
-            className="bg-navy text-white rounded py-2 px-6 text-sm font-medium hover:bg-navy-2 disabled:opacity-50 justify-self-start"
+            className="bg-navy text-white rounded-sm py-2 px-6 text-sm font-medium hover:bg-navy-2 disabled:opacity-50 justify-self-start"
           >
             {enviandoComentario ? 'Enviando...' : 'Comentar'}
           </button>

@@ -37,7 +37,7 @@ export default function AnuncioDeRota() {
 
     function focar(alvo) {
       if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
-      alvo.classList.add('outline-none');
+      alvo.classList.add('outline-hidden');
       alvo.focus();
     }
 

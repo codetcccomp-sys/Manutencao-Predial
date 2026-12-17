@@ -158,9 +158,9 @@ function Tabela({ legenda, colunas, linhas, chaveDaLinha, ordenavel = false, vaz
         {ordenadas.map((linha) => (
           <li
             key={chaveDaLinha(linha)}
-            className="rounded border border-borda p-3 text-sm min-w-0"
+            className="rounded-sm border border-borda p-3 text-sm min-w-0"
           >
-            <p className="font-medium text-navy break-words">{conteudo(principal, linha)}</p>
+            <p className="font-medium text-navy wrap-break-word">{conteudo(principal, linha)}</p>
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
               {demais.map((coluna) => (
                 <div key={coluna.chave} className="flex items-baseline justify-between gap-2 min-w-0">

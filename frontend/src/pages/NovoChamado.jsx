@@ -220,7 +220,7 @@ function NovoChamado() {
           </Selecao>
         )}
 
-        <div className="grid gap-4 rounded border border-borda p-4">
+        <div className="grid gap-4 rounded-sm border border-borda p-4">
           {PERGUNTAS_DE_SITUACAO.map(({ campo, pergunta, opcoes }) => (
             <EscolhaUnica
               key={campo}

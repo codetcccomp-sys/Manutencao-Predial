@@ -81,7 +81,7 @@ function MudancaDeEstado({ chamado, proximosEstados, setConfirmacao, iniciarAcao
           <button
             key={estado}
             onClick={() => acionarEstado(estado)}
-            className="alvo-toque inline-flex items-center justify-center rounded bg-amber px-3 py-2 text-sm font-medium text-white transition-colors hover:opacity-90"
+            className="alvo-toque inline-flex items-center justify-center rounded-sm bg-amber px-3 py-2 text-sm font-medium text-white transition-colors hover:opacity-90"
           >
             {rotuloEstado(estado)}
           </button>
@@ -109,11 +109,11 @@ function MudancaDeEstado({ chamado, proximosEstados, setConfirmacao, iniciarAcao
               autoFocus
               value={motivoEspera}
               onChange={(e) => setMotivoEspera(e.target.value)}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
           <div className="flex gap-2">
-            <button className="alvo-toque inline-flex items-center justify-center rounded bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+            <button className="alvo-toque inline-flex items-center justify-center rounded-sm bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
               Registrar a espera
             </button>
             <button
@@ -151,14 +151,14 @@ function MudancaDeEstado({ chamado, proximosEstados, setConfirmacao, iniciarAcao
               autoFocus
               value={servicoRealizado}
               onChange={(e) => setServicoRealizado(e.target.value)}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
           {/* A confirmação do uso de EPI é de quem conclui: o servidor a
               exige e guarda quem marcou e quando. A caixa começa
               desmarcada de propósito — marcada de antemão, deixaria de
               ser uma declaração. */}
-          <div className="grid gap-1 rounded border border-borda bg-fundo p-3 text-sm">
+          <div className="grid gap-1 rounded-sm border border-borda bg-fundo p-3 text-sm">
             <label className="alvo-toque flex items-start gap-3 py-1 font-medium text-tinta">
               <input
                 type="checkbox"
@@ -175,7 +175,7 @@ function MudancaDeEstado({ chamado, proximosEstados, setConfirmacao, iniciarAcao
             </p>
           </div>
           <div className="flex gap-2">
-            <button className="alvo-toque inline-flex items-center justify-center rounded bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+            <button className="alvo-toque inline-flex items-center justify-center rounded-sm bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
               Concluir chamado
             </button>
             <button

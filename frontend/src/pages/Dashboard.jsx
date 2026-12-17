@@ -188,7 +188,7 @@ function Dashboard() {
         acao={
           <Link
             to="/chamados/novo"
-            className="alvo-toque inline-flex items-center justify-center gap-2 rounded bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2"
+            className="alvo-toque inline-flex items-center justify-center gap-2 rounded-sm bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2"
           >
             + Novo chamado
           </Link>
@@ -278,7 +278,7 @@ function Dashboard() {
           cartão: são controles, não conteúdo, e um cartão a mais só somaria
           moldura ao redor de três campos. */}
       <div className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-borda bg-superficie p-3">
-        <div className="min-w-[14rem] flex-1">
+        <div className="min-w-56 flex-1">
           <label className="sr-only" htmlFor="busca">
             Buscar
           </label>
@@ -292,7 +292,7 @@ function Dashboard() {
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar por protocolo ou título"
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie py-2 pl-9 pr-3 text-sm placeholder:text-tinta-2"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie py-2 pl-9 pr-3 text-sm placeholder:text-tinta-2"
             />
           </div>
         </div>
@@ -305,7 +305,7 @@ function Dashboard() {
             id="filtro-estado"
             value={estado}
             onChange={(e) => trocarEstado(e.target.value)}
-            className="min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+            className="min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
           >
             <option value="">Todos</option>
             {ORDEM_ESTADOS.map((valor) => (
@@ -321,7 +321,7 @@ function Dashboard() {
             type="checkbox"
             checked={somenteAtrasados}
             onChange={(e) => alternarAtrasados(e.target.checked)}
-            className="h-4 w-4 rounded border-borda-forte"
+            className="h-4 w-4 rounded-sm border-borda-forte"
           />
           Somente atrasados
         </label>
@@ -331,7 +331,7 @@ function Dashboard() {
             type="checkbox"
             checked={semAtendimento}
             onChange={(e) => alternarSemAtendimento(e.target.checked)}
-            className="h-4 w-4 rounded border-borda-forte"
+            className="h-4 w-4 rounded-sm border-borda-forte"
           />
           Críticos sem atendimento
         </label>
@@ -353,7 +353,7 @@ function Dashboard() {
         {/* O esqueleto tem a forma dos cartões que vão chegar: "Carregando..."
             não dizia se vinha uma linha ou vinte, e a tela saltava quando o
             conteúdo entrava. */}
-        {carregando && <Esqueleto linhas={4} altura="h-[4.5rem]" />}
+        {carregando && <Esqueleto linhas={4} altura="h-18" />}
 
         {!carregando && chamados.length === 0 && (
           <EstadoVazio

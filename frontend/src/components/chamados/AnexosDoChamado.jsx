@@ -117,7 +117,7 @@ function AnexosDoChamado({ chamado, usuario, podeGerenciar, setConfirmacao, inic
           {anexos.map((a) => (
             <li
               key={a.id}
-              className="flex items-center justify-between gap-3 border rounded px-3 py-2 text-sm"
+              className="flex items-center justify-between gap-3 border rounded-sm px-3 py-2 text-sm"
             >
               <div className="min-w-0">
                 <button
@@ -169,7 +169,7 @@ function AnexosDoChamado({ chamado, usuario, podeGerenciar, setConfirmacao, inic
           onChange={enviarAnexo}
           disabled={Boolean(enviandoAnexo) || anexosNoLimite}
           accept="image/jpeg,image/png,image/webp,application/pdf"
-          className="mt-1 block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-navy file:px-3 file:py-2 file:text-white hover:file:bg-navy-2 disabled:opacity-50"
+          className="mt-1 block w-full text-sm file:mr-3 file:rounded-sm file:border-0 file:bg-navy file:px-3 file:py-2 file:text-white hover:file:bg-navy-2 disabled:opacity-50"
         />
       </label>
     </div>

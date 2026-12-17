@@ -95,7 +95,7 @@ function LimiteDeAnexos() {
                 value={valor}
                 onChange={(e) => setValor(e.target.value)}
                 aria-describedby={`${id}-ajuda`}
-                className="alvo-toque w-24 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm text-tinta"
+                className="alvo-toque w-24 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm text-tinta"
               />
             </div>
             <div>

@@ -115,12 +115,12 @@ function PriorizacaoDoChamado({ chamado, podeGerenciar, iniciarAcao, setAviso, s
         {FATORES.map((f) => (
           <label key={f.campo} className="grid gap-1 text-sm">
             <span className="text-tinta font-medium">{f.rotulo}</span>
-            <span className="text-xs text-tinta-2 min-h-[2.5rem]">{f.pergunta}</span>
+            <span className="text-xs text-tinta-2 min-h-10">{f.pergunta}</span>
             <select
               required
               value={fatores[f.campo]}
               onChange={(e) => setFatores({ ...fatores, [f.campo]: e.target.value })}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             >
               <option value="">Selecione</option>
               {f.escala.map((rotulo, i) => (
@@ -134,7 +134,7 @@ function PriorizacaoDoChamado({ chamado, podeGerenciar, iniciarAcao, setAviso, s
       </div>
 
       {sugestao && (
-        <div className="bg-fundo rounded p-3 text-sm grid gap-1">
+        <div className="bg-fundo rounded-sm p-3 text-sm grid gap-1">
           <span>
             Sugestão:{' '}
             <strong>{rotuloPrioridade(sugestao.prioridade)}</strong>{' '}
@@ -151,7 +151,7 @@ function PriorizacaoDoChamado({ chamado, podeGerenciar, iniciarAcao, setAviso, s
             value={prioridadeEscolhida}
             onChange={(e) => setPrioridadeEscolhida(e.target.value)}
             disabled={!sugestao}
-            className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm disabled:bg-fundo"
+            className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm disabled:bg-fundo"
           >
             {PRIORIDADES.map((p) => (
               <option key={p} value={p}>
@@ -171,7 +171,7 @@ function PriorizacaoDoChamado({ chamado, podeGerenciar, iniciarAcao, setAviso, s
               value={justificativa}
               onChange={(e) => setJustificativa(e.target.value)}
               placeholder="Por que a prioridade difere da sugerida?"
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
         )}
@@ -179,7 +179,7 @@ function PriorizacaoDoChamado({ chamado, podeGerenciar, iniciarAcao, setAviso, s
 
       <button
         disabled={!sugestao}
-        className="bg-navy text-white rounded py-2 font-medium hover:bg-navy-2 disabled:opacity-50 justify-self-start px-6"
+        className="bg-navy text-white rounded-sm py-2 font-medium hover:bg-navy-2 disabled:opacity-50 justify-self-start px-6"
       >
         Registrar priorização
       </button>

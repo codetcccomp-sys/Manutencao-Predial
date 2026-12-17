@@ -295,7 +295,7 @@ function MinhaConta() {
                   No aplicativo autenticador, adicione uma conta lendo o QR Code.
                   {/* Só em tela de toque: no computador o link não leva a lugar
                       nenhum, e no celular é o caminho principal. */}
-                  <span className="mt-1 hidden [@media(pointer:coarse)]:block">
+                  <span className="mt-1 hidden pointer-coarse:block">
                     Neste celular não dá para ler o QR Code da própria tela.{' '}
                     <a
                       href={cadastro.endereco}
@@ -309,7 +309,7 @@ function MinhaConta() {
                 <li>
                   Sem câmera? Copie a chave e cole no aplicativo:
                   <span className="mt-1 flex flex-wrap items-center gap-2">
-                    <code className="select-all break-words rounded bg-fundo px-1 font-mono">
+                    <code className="select-all wrap-break-word rounded-sm bg-fundo px-1 font-mono">
                       {cadastro.segredo.replace(/(.{4})/g, '$1 ').trim()}
                     </code>
                     <Botao tamanho="sm" onClick={copiarChave}>
@@ -400,7 +400,7 @@ function MinhaConta() {
             tabIndex={-1}
             role="region"
             aria-label="Códigos de recuperação"
-            className="mt-4 grid gap-3 rounded border border-atencao/40 bg-atencao-tenue p-4 text-sm"
+            className="mt-4 grid gap-3 rounded-sm border border-atencao/40 bg-atencao-tenue p-4 text-sm"
           >
             <p className="font-medium text-atencao">
               Guarde estes códigos agora: eles não aparecem de novo. Cada um entra uma vez, para quando

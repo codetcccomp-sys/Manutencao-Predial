@@ -671,9 +671,9 @@ const MUTACOES = [
   },
   {
     descricao: 'entrada de página deixa o frame final aplicado (fixed preso ao envoltório)',
-    arquivo: 'tailwind.config.js',
-    de: "'pagina-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards'",
-    para: "'pagina-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both'",
+    arquivo: 'src/index.css',
+    de: '--animate-pagina-in: pagina-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;',
+    para: '--animate-pagina-in: pagina-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;',
     motor: 'playwright',
     spec: 'e2e/animacao.spec.js',
   },
@@ -738,8 +738,8 @@ const MUTACOES = [
   {
     descricao: 'gráfico perde o min-w-0 e alarga a página inteira no celular',
     arquivo: 'src/components/ui/GraficoDeLinhas.jsx',
-    de: 'className="relative min-w-0 touch-pan-y select-none rounded"',
-    para: 'className="relative touch-pan-y select-none rounded"',
+    de: 'className="relative min-w-0 touch-pan-y select-none rounded-sm"',
+    para: 'className="relative touch-pan-y select-none rounded-sm"',
     motor: 'playwright',
     spec: 'e2e/animacao.spec.js',
   },
@@ -1015,7 +1015,7 @@ const MUTACOES = [
   {
     descricao: 'UX: o atalho para o aplicativo aparece também no computador',
     arquivo: 'src/pages/MinhaConta.jsx',
-    de: 'className="mt-1 hidden [@media(pointer:coarse)]:block"',
+    de: 'className="mt-1 hidden pointer-coarse:block"',
     para: 'className="mt-1 block"',
     // Depende de `@media (pointer: coarse)`, que o jsdom não avalia.
     motor: 'playwright',
@@ -1316,8 +1316,8 @@ const MUTACOES = [
   {
     descricao: 'UX restante: o link da conta no cabeçalho volta a ter 20px de altura',
     arquivo: 'src/components/Layout.jsx',
-    de: 'className="alvo-toque min-w-0 rounded py-1 hover:underline"',
-    para: 'className="alvo-toque min-w-0 rounded hover:underline"',
+    de: 'className="alvo-toque min-w-0 rounded-sm py-1 hover:underline"',
+    para: 'className="alvo-toque min-w-0 rounded-sm hover:underline"',
     motor: 'playwright',
     spec: 'e2e/layout.spec.js',
   },

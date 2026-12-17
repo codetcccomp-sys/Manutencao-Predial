@@ -104,7 +104,7 @@ function PainelDeResumo({ chamadoId, aberto, aoFechar }) {
             data-foco-inicial
             onClick={aoFechar}
             aria-label="Fechar resumo"
-            className="alvo-toque rounded p-1 text-tinta-2 transition-colors hover:bg-fundo hover:text-navy"
+            className="alvo-toque rounded-sm p-1 text-tinta-2 transition-colors hover:bg-fundo hover:text-navy"
           >
             <Icone nome="x" classe="h-5 w-5" />
           </button>
@@ -118,7 +118,7 @@ function PainelDeResumo({ chamadoId, aberto, aoFechar }) {
           {chamado && (
             <>
               <div className="min-w-0">
-                <p className="break-words text-lg font-medium text-navy">{chamado.titulo}</p>
+                <p className="wrap-break-word text-lg font-medium text-navy">{chamado.titulo}</p>
                 <p className="mt-0.5 text-xs text-tinta-2">{chamado.protocolo}</p>
               </div>
 
@@ -151,7 +151,7 @@ function PainelDeResumo({ chamadoId, aberto, aoFechar }) {
                 )}
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-tinta-2">Descrição</dt>
-                  <dd className="whitespace-pre-wrap break-words text-tinta">{chamado.descricao}</dd>
+                  <dd className="whitespace-pre-wrap wrap-break-word text-tinta">{chamado.descricao}</dd>
                 </div>
               </dl>
             </>
@@ -161,7 +161,7 @@ function PainelDeResumo({ chamadoId, aberto, aoFechar }) {
         <div className="border-t border-borda px-6 py-4">
           <Link
             to={`/chamados/${chamadoId}`}
-            className="alvo-toque inline-flex w-full items-center justify-center rounded bg-navy px-4 py-2.5 text-sm font-medium text-white transition hover:bg-navy-2 active:scale-[0.98]"
+            className="alvo-toque inline-flex w-full items-center justify-center rounded-sm bg-navy px-4 py-2.5 text-sm font-medium text-white transition hover:bg-navy-2 active:scale-[0.98]"
           >
             Abrir chamado completo
           </Link>

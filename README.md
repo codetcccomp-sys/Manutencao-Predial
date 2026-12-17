@@ -518,7 +518,7 @@ O sistema anima a entrada das telas, os números dos indicadores, as barras dos
 relatórios, os modais, o painel de avisos e a lista de chamados. São duas
 camadas, e a divisão é de propósito:
 
-- **CSS** (`tailwind.config.js`, `animate-pagina-in`, `animate-modal-in`,
+- **CSS** (`@theme` em `src/index.css`, `animate-pagina-in`, `animate-modal-in`,
   `animate-fundo-in`, `animate-aviso-in`) para o que é só entrar e sair. A regra
   global de `prefers-reduced-motion` em `index.css` zera a duração de todas.
 - **GSAP** (`src/animacao/`) para o que CSS não faz bem: `NumeroAnimado` conta de

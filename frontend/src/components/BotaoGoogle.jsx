@@ -90,7 +90,7 @@ function BotaoGoogle({ onCredencial }) {
       ultimaLargura = largura;
       lugar.current.replaceChildren();
       window.google.accounts.id.renderButton(lugar.current, {
-        theme: 'outline',
+        theme: 'outline-solid',
         size: 'large',
         text: 'signin_with',
         locale: 'pt-BR',

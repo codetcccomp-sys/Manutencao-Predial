@@ -5,7 +5,7 @@ import Botao from './ui/Botao';
 import { Campo } from './ui/Campo';
 
 const CONTROLE =
-  'min-w-0 rounded border border-borda-forte bg-superficie px-2 py-1.5 text-sm alvo-toque';
+  'min-w-0 rounded-sm border border-borda-forte bg-superficie px-2 py-1.5 text-sm alvo-toque';
 
 /**
  * Catálogo de materiais, de onde o técnico escolhe o que lançou no chamado (RF07).
@@ -108,7 +108,7 @@ function CatalogoDeMateriais() {
         ) : (
           <ul className="grid gap-2 text-sm">
             {materiais.map((m) => (
-              <li key={m.id} className="flex flex-wrap items-center gap-2 border border-borda rounded px-3 py-2">
+              <li key={m.id} className="flex flex-wrap items-center gap-2 border border-borda rounded-sm px-3 py-2">
                 <input
                   type="text"
                   aria-label={`Nome de ${m.nome}`}

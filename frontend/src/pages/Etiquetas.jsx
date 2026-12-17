@@ -121,7 +121,7 @@ function Etiquetas() {
         {etiquetas.map((e) => (
           <li
             key={e.chave}
-            className="flex items-center gap-3 rounded border border-dashed border-borda-forte bg-white p-3 text-black break-inside-avoid"
+            className="flex items-center gap-3 rounded-sm border border-dashed border-borda-forte bg-white p-3 text-black break-inside-avoid"
           >
             <CodigoQR
               texto={e.endereco}
@@ -131,8 +131,8 @@ function Etiquetas() {
             />
             <div className="min-w-0 text-sm">
               {e.codigo && <p className="font-mono text-base font-bold break-all">{e.codigo}</p>}
-              <p className="font-medium break-words">{e.titulo}</p>
-              <p className="text-xs break-words">{e.linha}</p>
+              <p className="font-medium wrap-break-word">{e.titulo}</p>
+              <p className="text-xs wrap-break-word">{e.linha}</p>
               <p className="mt-1 text-[10px] uppercase tracking-wide">Conserva Predial · aponte a câmera</p>
             </div>
           </li>

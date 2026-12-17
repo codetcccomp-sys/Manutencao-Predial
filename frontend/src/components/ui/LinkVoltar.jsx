@@ -13,7 +13,7 @@ function LinkVoltar({ para = '/', children = 'Voltar' }) {
   return (
     <Link
       to={para}
-      className="alvo-toque inline-flex w-fit items-center gap-1 rounded text-sm font-medium text-navy hover:underline"
+      className="alvo-toque inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium text-navy hover:underline"
     >
       <span aria-hidden="true">←</span> {children}
     </Link>

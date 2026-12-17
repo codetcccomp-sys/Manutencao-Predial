@@ -74,7 +74,7 @@ function Cookies() {
       <Secao titulo="O que fica no seu aparelho">
         <ul className="grid gap-3">
           {ARMAZENAMENTOS.map((item) => (
-            <li key={item.nome} className="grid gap-0.5 rounded border border-borda p-3">
+            <li key={item.nome} className="grid gap-0.5 rounded-sm border border-borda p-3">
               <p className="font-medium text-tinta">
                 {item.nome} <span className="text-xs font-normal text-tinta-2">({item.tipo})</span>
               </p>

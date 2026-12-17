@@ -70,7 +70,7 @@ function CabecalhoDoChamado({ chamado, usuario, podeGerenciar, podeEditar, inici
               minLength={5}
               value={edicao.titulo}
               onChange={(e) => setEdicao({ ...edicao, titulo: e.target.value })}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
 
@@ -82,7 +82,7 @@ function CabecalhoDoChamado({ chamado, usuario, podeGerenciar, podeEditar, inici
               rows={4}
               value={edicao.descricao}
               onChange={(e) => setEdicao({ ...edicao, descricao: e.target.value })}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
 
@@ -93,7 +93,7 @@ function CabecalhoDoChamado({ chamado, usuario, podeGerenciar, podeEditar, inici
                 required
                 value={edicao.categoria_id}
                 onChange={(e) => setEdicao({ ...edicao, categoria_id: e.target.value })}
-                className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
               >
                 {categorias.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -109,7 +109,7 @@ function CabecalhoDoChamado({ chamado, usuario, podeGerenciar, podeEditar, inici
                 required
                 value={edicao.local_id}
                 onChange={(e) => setEdicao({ ...edicao, local_id: e.target.value })}
-                className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+                className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
               >
                 {locais.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -123,7 +123,7 @@ function CabecalhoDoChamado({ chamado, usuario, podeGerenciar, podeEditar, inici
           </div>
 
           <div className="flex gap-3 items-center">
-            <button className="alvo-toque inline-flex items-center justify-center rounded bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+            <button className="alvo-toque inline-flex items-center justify-center rounded-sm bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
               Salvar correção
             </button>
             <button
@@ -161,7 +161,7 @@ function CabecalhoDoChamado({ chamado, usuario, podeGerenciar, podeEditar, inici
         <BadgePrioridade prioridade={chamado.prioridade} />
         {chamado.em_atraso && <BadgeAtraso />}
         {chamado.origem === 'preventiva' && (
-          <span className="inline-flex items-center rounded bg-sucesso-tenue px-2 py-0.5 text-xs font-medium text-sucesso">
+          <span className="inline-flex items-center rounded-sm bg-sucesso-tenue px-2 py-0.5 text-xs font-medium text-sucesso">
             Preventiva
           </span>
         )}
