@@ -539,7 +539,7 @@ function Preventiva() {
                 value={filtro}
                 onChange={(e) => setFiltro(e.target.value)}
                 placeholder="Filtrar por código, nome ou local"
-                className="min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm sm:w-72"
+                className="min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm sm:w-72"
               />
             }
           >

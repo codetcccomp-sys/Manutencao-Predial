@@ -42,7 +42,7 @@ function HistoricoDoSla({ versao }) {
       {!erro && versoes?.length > 0 && (
         <ul className="mt-2 grid gap-2">
           {versoes.map((v) => (
-            <li key={v.id} className="rounded border border-borda px-3 py-2">
+            <li key={v.id} className="rounded-sm border border-borda px-3 py-2">
               <strong className="text-tinta">
                 {rotuloPrioridade(v.prioridade)}: {v.prazo_horas} h {CONTAGEM[v.contagem] ?? v.contagem}
               </strong>

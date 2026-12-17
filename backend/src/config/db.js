@@ -1,6 +1,6 @@
 const { Pool, types } = require('pg');
 const { configuracaoTls } = require('./tls');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 // Em serverless (Vercel), usamos DATABASE_URL apontando para o pooler em modo
 // transação (Supavisor/PgBouncer), com poucas conexões por instância.

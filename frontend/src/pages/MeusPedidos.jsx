@@ -132,7 +132,7 @@ function MeusPedidos() {
         acao={
           <Link
             to="/chamados/novo"
-            className="alvo-toque inline-flex items-center justify-center gap-2 rounded bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2"
+            className="alvo-toque inline-flex items-center justify-center gap-2 rounded-sm bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2"
           >
             + Abrir chamado
           </Link>
@@ -152,7 +152,7 @@ function MeusPedidos() {
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar pelo protocolo ou título"
-          className="w-full min-w-0 rounded border border-borda-forte bg-superficie py-2 pl-9 pr-3 text-sm placeholder:text-tinta-2"
+          className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie py-2 pl-9 pr-3 text-sm placeholder:text-tinta-2"
         />
       </div>
 
@@ -189,7 +189,7 @@ function MeusPedidos() {
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
       <Regiao carregando={carregando} refRegiao={refLista}>
-        {carregando && <Esqueleto linhas={3} altura="h-[5.5rem]" />}
+        {carregando && <Esqueleto linhas={3} altura="h-22" />}
 
         {!carregando && visiveis.length === 0 && buscando && (
           // Diz o que foi procurado: "nenhum encontrado" sem o termo deixa a

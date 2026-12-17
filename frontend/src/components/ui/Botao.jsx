@@ -33,7 +33,7 @@ const TAMANHOS = {
 };
 
 const BASE =
-  'alvo-toque inline-flex items-center justify-center gap-2 rounded font-medium ' +
+  'alvo-toque inline-flex items-center justify-center gap-2 rounded-sm font-medium ' +
   'transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100';
 
 function Botao({

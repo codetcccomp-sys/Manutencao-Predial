@@ -111,7 +111,13 @@ describe('Conferência pós-deploy', () => {
     }
 
     beforeAll(async () => {
-      await pool.query("DELETE FROM execucao_tarefa WHERE tarefa IN ('notificar-atrasos', 'gerar-preventivas', 'conferir-email')");
+      await pool.query(
+        "DELETE FROM execucao_tarefa WHERE tarefa IN ('notificar-atrasos', 'gerar-preventivas', 'conferir-email', 'aplicar-retencao')"
+      );
+      // Os prazos de guarda rodam dentro da passagem de 15 minutos (retencao.service); aqui ficam em
+      // dia de antemão, para os casos abaixo falarem só das outras tarefas. Num banco novo (o do CI)
+      // não haveria passagem nenhuma, e a conferência acusaria "nunca".
+      await passagem('aplicar-retencao', 60);
     });
 
     afterAll(async () => {
@@ -124,7 +130,7 @@ describe('Conferência pós-deploy', () => {
         expect((await fetch(`${base}/tarefas/saude`)).status).toBe(401);
         const resp = await fetch(`${base}/tarefas/saude`, { headers: { Authorization: `Bearer ${SEGREDO}` } });
         expect(resp.status).toBe(200);
-        expect((await resp.json()).tarefas.map((t) => t.tarefa).sort()).toEqual(['conferir-email', 'gerar-preventivas', 'notificar-atrasos']);
+        expect((await resp.json()).tarefas.map((t) => t.tarefa).sort()).toEqual(['aplicar-retencao', 'conferir-email', 'gerar-preventivas', 'notificar-atrasos']);
       } finally {
         await fechar(servidor);
       }

@@ -60,6 +60,17 @@ export function AuthProvider({ children }) {
 
   const concluirDoisFatores = useCallback(() => marcarDoisFatores(false), [marcarDoisFatores]);
 
+  // O nome trocado em Minha conta (ou pela administração, na própria conta) vale já no
+  // cabeçalho, sem pedir para sair e entrar de novo.
+  const atualizarNome = useCallback((nome) => {
+    setUsuario((atual) => {
+      if (!atual) return atual;
+      const proximo = { ...atual, nome };
+      localStorage.setItem(CHAVE_USUARIO, JSON.stringify(proximo));
+      return proximo;
+    });
+  }, []);
+
   const iniciarSessao = useCallback((dados) => {
     limparDadosOffline();
     localStorage.setItem(CHAVE_USUARIO, JSON.stringify(dados.usuario));
@@ -136,6 +147,7 @@ export function AuthProvider({ children }) {
         registrar,
         logout,
         concluirDoisFatores,
+        atualizarNome,
       }}
     >
       {children}

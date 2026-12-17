@@ -7,7 +7,7 @@ import { Link } from 'react-router';
  * Fora do papel, como o cabeçalho: a tela de etiquetas imprime só as etiquetas.
  * Os links abrem as páginas públicas, que têm o próprio caminho de volta.
  */
-const LINK = 'alvo-toque inline-block rounded px-1 py-1 text-tinta-2 underline hover:text-navy';
+const LINK = 'alvo-toque inline-block rounded-sm px-1 py-1 text-tinta-2 underline hover:text-navy';
 
 function Rodape() {
   return (

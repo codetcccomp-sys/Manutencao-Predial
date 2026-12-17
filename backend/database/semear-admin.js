@@ -16,7 +16,7 @@
  * Uso:
  *   E2E_ADMIN_EMAIL=... E2E_ADMIN_SENHA=... node database/semear-admin.js
  */
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const bcrypt = require('bcrypt');
 const pool = require('../src/config/db');
 

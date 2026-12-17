@@ -86,7 +86,7 @@ describe('Aviso de privacidade', () => {
     expect(configuracaoDoBackend.regions).toEqual(['gru1']);
   });
 
-  it('dá os prazos que o sistema cumpre, e diz que os outros ainda não são automáticos', () => {
+  it('dá os prazos que o sistema cumpre, e diz que os de 5 e 2 anos dependem da administração', () => {
     abrir();
     const prazos = screen.getByRole('heading', { name: 'Por quanto tempo' }).closest('section');
 
@@ -94,9 +94,10 @@ describe('Aviso de privacidade', () => {
     expect(within(prazos).getByText(/em 7 dias/)).toBeInTheDocument();
     expect(within(prazos).getByText(/apagado na hora da recusa/)).toBeInTheDocument();
     expect(within(prazos).getByText(/Erros técnicos do sistema: apagados em 30 dias/)).toBeInTheDocument();
-    // Os 5 e os 2 anos são políticas previstas: a rotina que as cumpre não existe.
+    // Os 5 e os 2 anos têm rotina, mas ela nasce desligada (backend/src/services/retencao.service.js):
+    // a página não pode prometer que o descarte acontece.
     expect(within(prazos).getByText(/prevê guardar os chamados por 5 anos/)).toBeInTheDocument();
-    expect(within(prazos).getByText(/ainda não faz isso sozinho/)).toBeInTheDocument();
+    expect(within(prazos).getByText(/só quando a administração liga essa rotina/)).toBeInTheDocument();
   });
 
   it('não nomeia controlador, nem cita base legal, nem se apresenta como política adotada', () => {

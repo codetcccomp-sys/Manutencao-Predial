@@ -30,6 +30,13 @@ const TAREFAS = {
     frequencia: 'a cada hora',
     toleranciaMinutos: 3 * 60,
   },
+  // Prazos de guarda (docs/lgpd.md §2), na passagem de 15 minutos uma vez por dia
+  // (retencao.service). Desligada pela administração, só conta o que venceria.
+  'aplicar-retencao': {
+    rotulo: 'Prazos de guarda (LGPD)',
+    frequencia: 'uma vez por dia',
+    toleranciaMinutos: 26 * 60,
+  },
 };
 
 // Um mês de histórico basta para ver o padrão; mais que isso é tabela

@@ -36,11 +36,11 @@ const COLUNAS = [
     rotulo: 'Mensagem',
     conteudo: (e) => (
       <div className="min-w-0">
-        <p className="break-words">{e.mensagem}</p>
+        <p className="wrap-break-word">{e.mensagem}</p>
         {e.pilha && (
           <details className="mt-1">
             <summary className="cursor-pointer text-xs text-tinta-2">Ver pilha</summary>
-            <pre className="mt-1 overflow-x-auto rounded bg-fundo p-2 text-xs">{e.pilha}</pre>
+            <pre className="mt-1 overflow-x-auto rounded-sm bg-fundo p-2 text-xs">{e.pilha}</pre>
           </details>
         )}
       </div>

@@ -107,6 +107,13 @@ app.use(
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// No Express 5, pedido sem corpo chega com `req.body` indefinido (no 4 era `{}`), e todo validador
+// e controlador que lê `req.body.campo` respondia 500 a um POST vazio, que é entrada malformada.
+// Volta o objeto vazio, uma vez, para todas as rotas (tests/entradaMalformada.test.js).
+app.use((req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
 // Filtro de consulta repetido ou aninhado é recusado antes de chegar a qualquer rota.
 app.use(consultaSimples);
 app.use(semCaractereNulo);

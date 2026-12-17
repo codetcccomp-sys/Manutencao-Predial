@@ -378,3 +378,82 @@ describe('Nome nulo não apaga o nome', () => {
     expect(resp.body.erro.codigo).toBe('NADA_A_ATUALIZAR');
   });
 });
+
+describe('Trocar o próprio nome (PATCH /usuarios/me)', () => {
+  it('qualquer perfil troca o próprio nome, aparado', async () => {
+    const pessoa = await criarUsuarioELogar('tecnico');
+    const resp = await request(app)
+      .patch('/usuarios/me')
+      .set('Authorization', `Bearer ${pessoa.token}`)
+      .send({ nome: '  Maria   Clara  ' });
+
+    expect(resp.status).toBe(200);
+    expect(resp.body.usuario.nome).toBe('Maria Clara');
+    const { rows } = await pool.query('SELECT nome, perfil FROM usuario WHERE id = $1', [pessoa.usuario.id]);
+    expect(rows[0]).toEqual({ nome: 'Maria Clara', perfil: 'tecnico' });
+  });
+
+  it('só troca o nome: perfil e situação enviados junto são ignorados', async () => {
+    const resp = await request(app)
+      .patch('/usuarios/me')
+      .set('Authorization', `Bearer ${solicitante.token}`)
+      .send({ nome: 'Solicitante Renomeado', perfil: 'administrador', ativo: false });
+
+    expect(resp.status).toBe(200);
+    const { rows } = await pool.query('SELECT perfil, ativo FROM usuario WHERE id = $1', [solicitante.usuario.id]);
+    expect(rows[0]).toEqual({ perfil: 'solicitante', ativo: true });
+  });
+
+  it('sem login, recusa', async () => {
+    const resp = await request(app).patch('/usuarios/me').send({ nome: 'Ninguém Logado' });
+    expect(resp.status).toBe(401);
+  });
+
+  it('nome curto, vazio ou ausente é 422, e o nome não muda', async () => {
+    for (const corpo of [{ nome: 'ab' }, { nome: '   ' }, {}]) {
+      const resp = await request(app).patch('/usuarios/me').set('Authorization', `Bearer ${gestor.token}`).send(corpo);
+      expect(resp.status).toBe(422);
+    }
+    const { rows } = await pool.query('SELECT nome FROM usuario WHERE id = $1', [gestor.usuario.id]);
+    expect(rows[0].nome).toBe('Usr gestor');
+  });
+});
+
+describe('Nome comprido demais é 422, não 500', () => {
+  // A coluna é VARCHAR(150). Sem o limite na entrada, o banco recusava e a API respondia 500.
+  const longo = 'N'.repeat(151);
+
+  it('na troca do próprio nome', async () => {
+    const resp = await request(app).patch('/usuarios/me').set('Authorization', `Bearer ${gestor.token}`).send({ nome: longo });
+    expect(resp.status).toBe(422);
+  });
+
+  it('quando a administração renomeia', async () => {
+    const resp = await request(app).patch(`/usuarios/${gestor.usuario.id}`).set(comoAdmin()).send({ nome: longo });
+    expect(resp.status).toBe(422);
+  });
+
+  it('quando a administração cria a conta', async () => {
+    const resp = await request(app)
+      .post('/usuarios')
+      .set(comoAdmin())
+      .send({ nome: longo, email: `longo_${Date.now()}@exemplo.com`, senha: 'senha-teste-123', perfil: 'tecnico' });
+    expect(resp.status).toBe(422);
+  });
+
+  it('no cadastro público', async () => {
+    const resp = await request(app)
+      .post('/auth/registrar')
+      .send({ nome: longo, email: `longo_pub_${Date.now()}@exemplo.com`, senha: 'senha-teste-123' });
+    expect(resp.status).toBe(422);
+  });
+
+  it('150 caracteres ainda cabem', async () => {
+    const pessoa = await criarUsuarioELogar('solicitante');
+    const resp = await request(app)
+      .patch('/usuarios/me')
+      .set('Authorization', `Bearer ${pessoa.token}`)
+      .send({ nome: 'N'.repeat(150) });
+    expect(resp.status).toBe(200);
+  });
+});

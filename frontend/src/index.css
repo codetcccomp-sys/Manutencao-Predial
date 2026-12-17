@@ -1,50 +1,209 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
 /**
+ * Tokens do sistema (Tailwind 4: o tema mora aqui, e não mais em tailwind.config.js).
+ *
+ * Todo valor de cor foi medido contra o fundo em que é usado, e nenhum par de texto fica abaixo
+ * de 4,5:1 (WCAG 2.1 AA para texto normal). Os comentários trazem a razão medida porque é o que
+ * impede a próxima pessoa de "só escurecer um pouquinho" e derrubar o contraste sem perceber.
+ *
+ * As cores apontam para as variáveis em canais (`--cor-*`, mais abaixo): trocar um token continua
+ * sendo mudar um lugar só. A opacidade (`bg-amber/20`) o Tailwind 4 faz com color-mix, sobre
+ * qualquer formato de cor.
+ *
+ * - navy: 11,62:1 com branco por cima. É a ação primária e o título.
+ * - amber: 6,33:1 sobre branco, 5,85:1 sobre o fundo; amber-claro: 6,54:1 sobre o navy. Nenhum
+ *   valor serve às duas superfícies: escurecer até passar no branco derruba o contraste sobre o
+ *   navy para 1,84:1. Quem usar o errado vai ver.
+ * - tinta: 14,45:1 sobre o cartão; tinta-2 (texto auxiliar): 6,13:1; tinta-clara: 9,89:1 sobre o navy.
+ * - erro 6,57:1, sucesso 6,51:1, atencao 6,33:1, info 6,70:1 sobre branco; andamento 4,64:1 sobre a
+ *   própria tinta. Cada um com o `-tenue` para fundo de faixa e badge.
+ *
+ * Fonte: a pilha do sistema, sem fonte remota (a tela precisa abrir rápido num celular de obra).
+ * Raios: três cobrem tudo (controle, médio, cartão). Sombras: duas; o que separa o cartão do
+ * fundo é a borda, não a sombra. Alvo de toque: 44px (WCAG 2.5.8 pede 24; 44 é o confortável
+ * em campo, com luva).
+ *
+ * Movimento: todas as animações usam `backwards`, nunca `both`/`forwards`. O quadro final ficaria
+ * aplicado depois do fim, e um `filter` ou `transform` residual cria um bloco de contenção novo:
+ * `position: fixed` (o painel de avisos, os modais) passaria a se ancorar no elemento animado em
+ * vez da janela. A regra de prefers-reduced-motion, mais abaixo, zera a duração de todas.
+ */
+@theme {
+  --color-navy: rgb(var(--cor-navy));
+  --color-navy-2: rgb(var(--cor-navy-2));
+  --color-amber: rgb(var(--cor-ambar));
+  --color-amber-claro: rgb(var(--cor-ambar-claro));
+  --color-fundo: rgb(var(--cor-fundo));
+  --color-superficie: rgb(var(--cor-superficie));
+  --color-superficie-2: rgb(var(--cor-superficie-2));
+  --color-borda: rgb(var(--cor-borda));
+  --color-borda-forte: rgb(var(--cor-borda-forte));
+  --color-tinta: rgb(var(--cor-tinta));
+  --color-tinta-2: rgb(var(--cor-tinta-2));
+  --color-tinta-clara: rgb(var(--cor-tinta-clara));
+  --color-erro: rgb(var(--cor-erro));
+  --color-erro-tenue: rgb(var(--cor-erro-tenue));
+  --color-sucesso: rgb(var(--cor-sucesso));
+  --color-sucesso-tenue: rgb(var(--cor-sucesso-tenue));
+  --color-atencao: rgb(var(--cor-atencao));
+  --color-atencao-tenue: rgb(var(--cor-atencao-tenue));
+  --color-info: rgb(var(--cor-info));
+  --color-info-tenue: rgb(var(--cor-info-tenue));
+  --color-neutro: rgb(var(--cor-neutro));
+  --color-neutro-tenue: rgb(var(--cor-neutro-tenue));
+  --color-andamento: rgb(var(--cor-andamento));
+  --color-andamento-tenue: rgb(var(--cor-andamento-tenue));
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue,
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+
+  --shadow-sm: 0 1px 2px 0 rgb(22 41 75 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(22 41 75 / 0.1);
+  --shadow-none: none;
+
+  --animate-pagina-in: pagina-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fundo-in: fundo-in 0.2s ease-out backwards;
+  --animate-modal-in: modal-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-aviso-in: aviso-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-painel-in: painel-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+  --min-height-toque: 2.75rem;
+
+  --min-width-toque: 2.75rem;
+
+  @keyframes pagina-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+  @keyframes fundo-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes aviso-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes painel-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+/*
+  No Tailwind 4 a cor padrão da borda virou `currentcolor` (no 3 era o cinza-200). As telas têm
+  `border` sem cor em vários lugares (cartões de anexo, comentários, linhas): sem isto, todas
+  ganhariam a cor do texto. Volta a borda clara, pelo token do sistema.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-borda, currentcolor);
+  }
+}
+
+@utility alvo-toque {
+  /**
+   * Alvo de toque confortável sem inchar o controle no desktop.
+   *
+   * Ideia tirada do padrão de badge do 21st.dev (coss.com): em ponteiro
+   * grosso, um pseudo-elemento invisível estende a área clicável até 44px,
+   * enquanto o botão continua pequeno para quem usa mouse. Vale para os
+   * controles em `text-xs` espalhados pelas listas, que hoje têm menos de
+   * 30px de altura tocável.
+   */
+  @media (pointer: coarse) {
+    @apply relative;
+
+    &::after {
+      content: '';
+      @apply absolute left-1/2 top-1/2 min-h-toque min-w-toque -translate-x-1/2 -translate-y-1/2;
+    }
+  }
+}
+
+@layer utilities {
+  /**
  * Valores dos tokens, em canais RGB separados por espaço.
  *
- * Não é capricho de formato: é o que faz `bg-amber/20` continuar funcionando.
- * Com a variável guardando um hexadecimal, o modificador de opacidade do
- * Tailwind produz CSS inválido e a cor some sem erro nenhum — o pior tipo de
- * quebra, porque o build passa. Em canais, o config monta
- * `rgb(var(--cor-ambar) / <alpha-value>)` e a opacidade volta a valer.
- *
- * O porquê de cada valor, com a razão de contraste medida, está no
- * tailwind.config.js.
+ * O formato vem do Tailwind 3, em que só canais deixavam `bg-amber/20`
+ * funcionar; o 4 aceita qualquer formato, e os canais ficaram para não mexer
+ * em valor medido. O porquê de cada valor, com a razão de contraste, está no
+ * comentário do `@theme`, no topo deste arquivo.
  */
-:root {
-  --cor-navy: 31 56 100;
-  --cor-navy-2: 22 41 75;
+  :root {
+    --cor-navy: 31 56 100;
+    --cor-navy-2: 22 41 75;
 
-  --cor-ambar: 138 83 0;
-  --cor-ambar-claro: 240 185 99;
+    --cor-ambar: 138 83 0;
+    --cor-ambar-claro: 240 185 99;
 
-  --cor-fundo: 244 246 250;
-  --cor-superficie: 255 255 255;
-  --cor-superficie-2: 248 250 252;
-  --cor-borda: 223 227 236;
-  /* 3,42:1 sobre o cartão: borda de controle é elemento gráfico e
+    --cor-fundo: 244 246 250;
+    --cor-superficie: 255 255 255;
+    --cor-superficie-2: 248 250 252;
+    --cor-borda: 223 227 236;
+    /* 3,42:1 sobre o cartão: borda de controle é elemento gráfico e
      precisa ser percebida. O cinza anterior (1,64:1) desenhava o campo para
      quem já enxergava bem e sumia para quem não. */
-  --cor-borda-forte: 126 139 168;
-  --cor-tinta: 22 41 75;
-  --cor-tinta-2: 85 98 124;
-  --cor-tinta-clara: 232 237 246;
+    --cor-borda-forte: 126 139 168;
+    --cor-tinta: 22 41 75;
+    --cor-tinta-2: 85 98 124;
+    --cor-tinta-clara: 232 237 246;
 
-  --cor-erro: 180 35 24;
-  --cor-erro-tenue: 253 236 234;
-  --cor-sucesso: 20 108 52;
-  --cor-sucesso-tenue: 230 244 234;
-  --cor-atencao: 138 83 0;
-  --cor-atencao-tenue: 253 243 227;
-  --cor-info: 29 78 216;
-  --cor-info-tenue: 230 237 253;
-  --cor-neutro: 68 80 107;
-  --cor-neutro-tenue: 237 239 244;
-  --cor-andamento: 14 116 144;
-  --cor-andamento-tenue: 224 242 246;
+    --cor-erro: 180 35 24;
+    --cor-erro-tenue: 253 236 234;
+    --cor-sucesso: 20 108 52;
+    --cor-sucesso-tenue: 230 244 234;
+    --cor-atencao: 138 83 0;
+    --cor-atencao-tenue: 253 243 227;
+    --cor-info: 29 78 216;
+    --cor-info-tenue: 230 237 253;
+    --cor-neutro: 68 80 107;
+    --cor-neutro-tenue: 237 239 244;
+    --cor-andamento: 14 116 144;
+    --cor-andamento-tenue: 224 242 246;
+  }
 }
 
 @layer base {
@@ -65,7 +224,7 @@
    * quererem removê-lo.
    */
   :focus-visible {
-    @apply outline-none ring-2 ring-navy ring-offset-2 ring-offset-fundo;
+    @apply outline-hidden ring-2 ring-navy ring-offset-2 ring-offset-fundo;
   }
 
   /* Quem pediu menos movimento recebe menos movimento. */
@@ -76,28 +235,6 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-    }
-  }
-}
-
-@layer components {
-  /**
-   * Alvo de toque confortável sem inchar o controle no desktop.
-   *
-   * Ideia tirada do padrão de badge do 21st.dev (coss.com): em ponteiro
-   * grosso, um pseudo-elemento invisível estende a área clicável até 44px,
-   * enquanto o botão continua pequeno para quem usa mouse. Vale para os
-   * controles em `text-xs` espalhados pelas listas, que hoje têm menos de
-   * 30px de altura tocável.
-   */
-  @media (pointer: coarse) {
-    .alvo-toque {
-      @apply relative;
-    }
-
-    .alvo-toque::after {
-      content: '';
-      @apply absolute left-1/2 top-1/2 min-h-toque min-w-toque -translate-x-1/2 -translate-y-1/2;
     }
   }
 }

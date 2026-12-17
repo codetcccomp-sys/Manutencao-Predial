@@ -31,6 +31,8 @@ e é a primeira coisa a fechar se ele passar a atender um prédio real.
 | [docs/piloto.md](docs/piloto.md) | O protocolo para usar o sistema num prédio real: o que configurar antes do primeiro chamado, o que medir, o que declarar como limitação |
 | [docs/dados-demonstracao.md](docs/dados-demonstracao.md) | O que é fictício, como reconhecer e como apagar antes do uso real |
 | [docs/lgpd.md](docs/lgpd.md) | Dados pessoais, retenção e o procedimento de remoção sob pedido |
+| [docs/api/openapi.json](docs/api/openapi.json) | Contrato da API (OpenAPI 3.1), conferido contra as rotas do código por teste |
+| [docs/decisoes/](docs/decisoes/README.md) | Registros de decisão de arquitetura: contexto, decisão e custo de cada uma |
 | [docs/apresentacao.md](docs/apresentacao.md) | Roteiro da demonstração ao vivo e checklist dos pitches de dezembro |
 | [docs/demonstracao-publicada.md](docs/demonstracao-publicada.md) | A demonstração no ar: o que só o dono do projeto cadastra, as travas e a rotina da véspera |
 | [docs/matriz-de-testes.md](docs/matriz-de-testes.md) | Cada regra ligada ao teste que a prova, o roteiro do ensaio com pessoas e as lacunas conhecidas |
@@ -354,6 +356,10 @@ O que o código faz, e onde procurar:
   deploy). A alternativa, `sslmode=require`, criptografa mas não confere quem
   está do outro lado.
 - **Anexos** conferidos pelo conteúdo do arquivo, não pelo tipo declarado.
+- **Teto geral por conta**: atrás do login, 300 pedidos por minuto por conta (`API_MAX_POR_MINUTO` ajusta;
+  migração 033, só o número de pedidos por minuto, apagado em 1 hora), 429 `LIMITE_DE_PEDIDOS` com
+  `Retry-After` depois. Conta no banco porque na Vercel cada instância teria a sua memória; contador fora
+  do ar (inclusive antes da migração) deixa o pedido passar.
 - **Cadastro público** (`POST /auth/registrar`) com três travas. **Teto**: 10 pedidos por IP por hora e
   200 por dia (`CADASTRO_MAX_POR_IP` e `CADASTRO_MAX_POR_DIA` os ajustam; migração 029, só o IP é
   guardado, 24 horas), 429 `MUITOS_CADASTROS` depois; contador fora do ar não derruba o cadastro.
@@ -512,7 +518,7 @@ O sistema anima a entrada das telas, os números dos indicadores, as barras dos
 relatórios, os modais, o painel de avisos e a lista de chamados. São duas
 camadas, e a divisão é de propósito:
 
-- **CSS** (`tailwind.config.js`, `animate-pagina-in`, `animate-modal-in`,
+- **CSS** (`@theme` em `src/index.css`, `animate-pagina-in`, `animate-modal-in`,
   `animate-fundo-in`, `animate-aviso-in`) para o que é só entrar e sair. A regra
   global de `prefers-reduced-motion` em `index.css` zera a duração de todas.
 - **GSAP** (`src/animacao/`) para o que CSS não faz bem: `NumeroAnimado` conta de
@@ -670,6 +676,10 @@ mede também a fila e o formulário de abertura.
 
 ## Rotas
 
+O contrato completo, com resumo e autenticação de cada rota, está em
+[docs/api/openapi.json](docs/api/openapi.json); `backend/tests/contratoDaApi.test.js` falha se o
+código e o contrato divergirem. A tabela abaixo é o resumo por perfil.
+
 Exceto as indicadas como públicas, `/health`, `/health/db` e as de agendador,
 todas exigem a sessão: o cookie `conserva_sessao` gravado pelo login (com
 `X-Conserva: 1` nas escritas) ou `Authorization: Bearer <token>`.
@@ -697,7 +707,8 @@ todas exigem a sessão: o cookie `conserva_sessao` gravado pelo login (com
 | `GET POST` | `/chamados/:id/comentarios` | quem tem acesso ao chamado; em chamado encerrado, só leitura |
 | `GET POST DELETE` | `/chamados/:id/materiais` | gestão ou técnico designado, só com o atendimento aberto; cada lançamento entra no histórico (leitura: quem vê o chamado) |
 | `GET POST DELETE` | `/chamados/:id/anexos` | quem tem acesso ao chamado |
-| `GET` | `/usuarios/me` | o próprio usuário |
+| `GET PATCH` | `/usuarios/me` | o próprio usuário (`PATCH` só troca o nome, de 3 a 150 caracteres) |
+| `GET` | `/operacao/retencao` | administrador (prazos de guarda: ligados ou não, e quanto venceria) |
 | `GET` | `/usuarios` | gestor, administrador |
 | `POST PATCH` | `/usuarios`, `/usuarios/:id` | administrador |
 | `POST` | `/usuarios/:id/anonimizar` | administrador (ver [docs/lgpd.md](docs/lgpd.md)) |

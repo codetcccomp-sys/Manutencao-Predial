@@ -39,6 +39,12 @@ passam no CI e falham também sem a mudança em curso, então a causa é do ambi
 | RF01 | Senha errada não entra | `backend/tests/auth.test.js` | rejeita senha incorreta |
 | RF01 | Cinco falhas por e-mail bloqueiam o login | `backend/tests/rateLimit.test.js` | bloqueia com 429 após o limite de falhas do e-mail e informa Retry-After |
 | RF01 | Ataque espalhado por vários e-mails cai no limite por IP | `backend/tests/rateLimit.test.js` | limita por IP quando o ataque espalha as tentativas por vários e-mails |
+| Segurança | Teto geral por conta: passou de 300 pedidos no minuto, 429 com Retry-After | `backend/tests/limiteDaConta.test.js` | até o teto, atende; passou dele, 429 com o tempo de espera |
+| Segurança | O teto vale para escrita, e o pedido recusado não é feito | `backend/tests/limiteDaConta.test.js` | vale para escrita também, e o pedido recusado não chega a ser feito |
+| Segurança | O teto é por conta | `backend/tests/limiteDaConta.test.js` | é por conta: o excesso de uma não trava a outra |
+| Segurança | O minuto seguinte começa do zero | `backend/tests/limiteDaConta.test.js` | o minuto seguinte começa do zero |
+| Segurança | Token inválido não gasta vaga | `backend/tests/limiteDaConta.test.js` | token inválido não conta: não gasta a vaga de ninguém |
+| Segurança | Contador fora do ar não derruba o sistema | `backend/tests/limiteDaConta.test.js` | contador fora do ar (tabela ainda não criada em produção) deixa o pedido passar |
 | RF01 | A recusa não revela se o e-mail existe | `backend/tests/rateLimit.test.js` | responde o mesmo corpo para e-mail inexistente e para senha errada |
 | RF01 | O cadastro responde igual para e-mail novo e repetido | `backend/tests/cadastroSeguro.test.js` | e-mail novo e repetido voltam o mesmo status e o mesmo corpo, sem conta nem token |
 | RF01 | O e-mail repetido faz o mesmo trabalho do novo (o tempo não o denuncia) | `backend/tests/cadastroSeguro.test.js` | o pedido repetido faz o mesmo trabalho do novo: o tempo não conta o que o corpo esconde |
@@ -71,8 +77,31 @@ passam no CI e falham também sem a mudança em curso, então a causa é do ambi
 | Google | O Google não dispensa o código do 2FA | `backend/tests/loginGoogle.test.js` | com duas etapas ligadas, o Google não dispensa o código |
 | Contas | O último administrador não sai | `backend/tests/usuarios.test.js` | impede remover o último administrador ativo |
 | Contas | Gestor não cria usuário | `backend/tests/usuarios.test.js` | gestor não cria usuário |
+| Contas | A pessoa troca o próprio nome, aparado | `backend/tests/usuarios.test.js` | qualquer perfil troca o próprio nome, aparado |
+| Contas | Trocar o próprio nome não muda perfil nem situação | `backend/tests/usuarios.test.js` | só troca o nome: perfil e situação enviados junto são ignorados |
+| Contas | Nome curto, vazio ou ausente é 422 | `backend/tests/usuarios.test.js` | nome curto, vazio ou ausente é 422, e o nome não muda |
+| Contas | Nome com mais de 150 caracteres é 422, não 500 (próprio) | `backend/tests/usuarios.test.js` | na troca do próprio nome |
+| Contas | Nome com mais de 150 caracteres é 422, não 500 (administração) | `backend/tests/usuarios.test.js` | quando a administração renomeia |
+| Contas | Nome com mais de 150 caracteres é 422, não 500 (cadastro público) | `backend/tests/usuarios.test.js` | no cadastro público |
+| Contas | Minha conta troca o nome, e o cabeçalho e o aparelho acompanham | `frontend/testes/NomeDaConta.test.jsx` | salva o nome novo, e a conta guardada no aparelho acompanha |
+| Contas | Com o 2FA pendente, o nome espera | `frontend/testes/NomeDaConta.test.jsx` | com a verificação em duas etapas pendente, o nome espera |
+| Contas | A administração troca o nome de uma conta | `frontend/testes/Usuarios.test.jsx` | abre com o nome atual, salva o novo e avisa |
+| Contas | Trocar o próprio nome pela administração atualiza o cabeçalho | `frontend/testes/Usuarios.test.jsx` | ao trocar o próprio nome, o cabeçalho acompanha |
 | LGPD | Anonimizar preserva o chamado | `backend/tests/anonimizacao.test.js` | preserva o chamado que a pessoa abriu |
 | LGPD | Ninguém anonimiza a si mesmo | `backend/tests/anonimizacao.test.js` | ninguém anonimiza a própria conta |
+| LGPD | Retenção desligada só conta, não apaga | `backend/tests/retencao.test.js` | só conta o que venceria, e não apaga nada |
+| LGPD | Chamado concluído há 5+ anos é descartado com o que depende dele | `backend/tests/retencao.test.js` | descarta o chamado concluído há mais de 5 anos, com histórico e comentários |
+| LGPD | Cancelado vence pela data do cancelamento | `backend/tests/retencao.test.js` | descarta o cancelado há mais de 5 anos, pela data do cancelamento |
+| LGPD | Encerrado há menos de 5 anos e chamado em aberto ficam | `backend/tests/retencao.test.js` | guarda o encerrado há menos de 5 anos e o que está em aberto |
+| LGPD | Chamado com anexo no Storage não é descartado | `backend/tests/retencao.test.js` | guarda o chamado com anexo fora do banco: a linha sairia e o arquivo ficaria |
+| LGPD | Conta desligada há 2+ anos é anonimizada | `backend/tests/retencao.test.js` | anonimiza a conta desligada há mais de 2 anos, e não a desligada há 1 |
+| LGPD | Desativar grava a data do desligamento | `backend/tests/retencao.test.js` | desativar pela tela grava a data, e reativar a apaga |
+| LGPD | A rotina roda uma vez por dia | `backend/tests/retencao.test.js` | a passagem de 15 minutos aplica só se a última passou de 24 horas |
+| LGPD | A passagem do agendador dispara a rotina | `backend/tests/retencao.test.js` | a passagem do agendador (/tarefas/notificar-atrasos) dispara a rotina |
+| LGPD | A administração vê quanto venceria antes de ligar | `backend/tests/retencao.test.js` | GET /operacao/retencao diz se está ligada e quanto venceria; só para a administração |
+| LGPD | A tela diz quanto venceria hoje | `frontend/testes/PrazosDeGuarda.test.jsx` | diz quanto venceria hoje antes de ligar |
+| LGPD | Ligar os prazos de guarda pede confirmação | `frontend/testes/PrazosDeGuarda.test.jsx` | ligar pede confirmação, e só grava depois dela |
+| LGPD | Desistir na confirmação não grava | `frontend/testes/PrazosDeGuarda.test.jsx` | desistir na confirmação não grava nada |
 
 ## 3. Chamado: abertura, edição, conversa e busca
 
@@ -447,6 +476,8 @@ com o que cobre.
 | Arquivo | O que cobre |
 | --- | --- |
 | `backend/tests/anexosStorage.test.js` | Anexos no Supabase Storage (ver a seção 3) |
+| `backend/tests/semCorpo.test.js` | Toda rota de escrita do contrato, chamada sem corpo, responde abaixo de 500 (no Express 5 o corpo ausente chega indefinido) |
+| `backend/tests/contratoDaApi.test.js` | O contrato `docs/api/openapi.json` e as rotas do Express andam juntos: rota sem contrato, contrato sem rota e operação sem resumo, grupo ou autenticação falham |
 | `backend/tests/empacotamento.test.js` | Nenhum `require` do código da API recebe variável, e todo arquivo de rotas é alcançável por `require` literal a partir de `api/index.js` (é o que a Vercel empacota; `require(variavel)` passa nos testes e derruba a API publicada) |
 | `backend/tests/conferirPublicacao.test.js` | A conferência pós-deploy (`scripts/conferir-publicacao.js`, workflow `publicacao.yml`) deixa passar a API que funciona e acusa roteador com 500, agendador sem segredo, API sem resposta e banco de produção/demonstração trocado; lê a API de cada site do `vercel.json` dele; com o segredo, acusa tarefa agendada parada (`/tarefas/saude`, que só abre com ele) e segredo recusado |
 | `backend/tests/mutacoesEmDia.test.js` | Toda mutação de `tests/mutacao.js` ainda encontra no código o trecho que desfaz (mutação desatualizada não vigia nada) |
@@ -497,7 +528,7 @@ com o que cobre.
 | `frontend/testes/RegrasDeDistribuicao.test.jsx` | A tela das regras de distribuição |
 | `frontend/testes/RotaProtegida.test.jsx` | Rota protegida e o endereço de volta após o login |
 | `frontend/testes/TelasPorPerfil.test.jsx` | Qual tela inicial cada perfil recebe |
-| `frontend/testes/Usuarios.test.jsx` | Seletor de perfil e anonimização na tela |
+| `frontend/testes/Usuarios.test.jsx` | Seletor de perfil, troca de nome e anonimização na tela |
 | `frontend/testes/animacao.test.jsx` | Movimento reduzido, número animado e entrada |
 | `frontend/testes/atendimento.test.js` | Os minutos sem atendimento em palavras |
 | `frontend/testes/client.test.js` | O cliente da API: sessão vencida, download e sem conexão |

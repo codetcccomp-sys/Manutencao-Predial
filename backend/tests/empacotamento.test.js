@@ -53,4 +53,18 @@ describe('Empacotamento na Vercel', () => {
 
     expect(fora).toEqual([]);
   });
+
+  it('as fontes do pdfkit vão junto: ele as carrega por um atalho do package.json que a Vercel não segue', () => {
+    // O pdfkit 0.20 pede `#standard-fonts/Helvetica` (campo "imports"), e o empacotador da Vercel só
+    // segue caminho escrito no require. Sem `includeFiles`, "Baixar PDF" respondia 500 com "Cannot
+    // find module .../standard-fonts/Helvetica.cjs" na produção (17/12/2026), e aqui tudo passava.
+    const config = JSON.parse(fs.readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
+    const incluidos = config.functions?.['api/index.js']?.includeFiles;
+    expect(incluidos).toBe('node_modules/pdfkit/js/standard-fonts/**');
+
+    // O atalho continua apontando para lá (uma versão nova do pdfkit pode mudar a pasta).
+    const pacote = JSON.parse(fs.readFileSync(path.join(RAIZ, 'node_modules/pdfkit/package.json'), 'utf8'));
+    expect(pacote.imports?.['#standard-fonts/*']).toBe('./js/standard-fonts/*.cjs');
+    expect(fs.existsSync(path.join(RAIZ, 'node_modules/pdfkit/js/standard-fonts/Helvetica.cjs'))).toBe(true);
+  });
 });

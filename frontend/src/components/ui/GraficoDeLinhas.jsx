@@ -225,7 +225,7 @@ function GraficoDeLinhas({ dias, series, titulo }) {
         // No toque, levantar o dedo dispara "leave": a dica sumiria no instante em que a
         // pessoa foi ler. Só o mouse a esconde ao sair; no toque, tocar fora (blur) fecha.
         onPointerLeave={(e) => e.pointerType === 'mouse' && setAtivo(null)}
-        className="relative min-w-0 touch-pan-y select-none rounded"
+        className="relative min-w-0 touch-pan-y select-none rounded-sm"
       >
         <svg width={largura} height={altura} viewBox={`0 0 ${largura} ${altura}`} aria-hidden="true" focusable="false">
           <defs>

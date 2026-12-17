@@ -47,4 +47,9 @@ const recusar = asyncHandler(async (req, res) => {
   res.json({ recusados: await usuariosService.recusar(req.body.ids) });
 });
 
-module.exports = { listar, criar, atualizar, me, anonimizar, redefinir2fa, aprovar, recusar };
+const atualizarProprioNome = asyncHandler(async (req, res) => {
+  const usuario = await usuariosService.atualizarProprioNome(req.usuario.id, req.body.nome);
+  res.json({ usuario });
+});
+
+module.exports = { listar, criar, atualizar, atualizarProprioNome, me, anonimizar, redefinir2fa, aprovar, recusar };

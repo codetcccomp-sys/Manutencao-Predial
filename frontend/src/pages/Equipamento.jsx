@@ -70,7 +70,7 @@ function Equipamento() {
           equipamento.ativo && (
             <Link
               to={`/chamados/novo?equipamento=${encodeURIComponent(equipamento.codigo)}`}
-              className="alvo-toque inline-flex items-center justify-center gap-2 rounded bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2"
+              className="alvo-toque inline-flex items-center justify-center gap-2 rounded-sm bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2"
             >
               Abrir chamado para ele
             </Link>
@@ -167,7 +167,7 @@ function Equipamento() {
           {equipamento.planos.length > 0 && (
             <ul className="grid gap-2 text-sm">
               {equipamento.planos.map((p) => (
-                <li key={p.id} className={`rounded border border-borda px-3 py-2 ${p.ativo ? '' : 'opacity-60'}`}>
+                <li key={p.id} className={`rounded-sm border border-borda px-3 py-2 ${p.ativo ? '' : 'opacity-60'}`}>
                   <p className="font-medium text-navy">{p.titulo}</p>
                   <p className="text-xs text-tinta-2">
                     <span className="capitalize">{descreverPeriodicidade(p.repetir_a_cada, p.unidade_repeticao)}</span>
@@ -188,14 +188,14 @@ function Equipamento() {
           {equipamento.chamados.length > 0 && (
             <ul className="grid gap-2 text-sm">
               {equipamento.chamados.map((c) => (
-                <li key={c.id} className="grid gap-1 rounded border border-borda px-3 py-2">
+                <li key={c.id} className="grid gap-1 rounded-sm border border-borda px-3 py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link to={`/chamados/${c.id}`} className="font-medium text-navy hover:underline">
                       {c.titulo}
                     </Link>
                     <div className="flex flex-wrap items-center gap-2">
                       {c.origem === 'preventiva' && (
-                        <span className="rounded bg-sucesso-tenue px-2 py-0.5 text-xs font-medium text-sucesso">
+                        <span className="rounded-sm bg-sucesso-tenue px-2 py-0.5 text-xs font-medium text-sucesso">
                           Preventiva
                         </span>
                       )}

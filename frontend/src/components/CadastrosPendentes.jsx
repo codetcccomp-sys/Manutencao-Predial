@@ -162,7 +162,7 @@ function CadastrosPendentes({ comConfiguracao = false }) {
               {pedidos.map((p) => (
                 <li
                   key={p.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-borda px-3 py-2"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-borda px-3 py-2"
                 >
                   <input
                     type="checkbox"

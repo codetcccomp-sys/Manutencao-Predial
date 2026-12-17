@@ -3,7 +3,7 @@ import { useId } from 'react';
 /**
  * Campo de formulário: rótulo, controle, ajuda e erro, ligados entre si.
  *
- * O sistema tinha dezoito cópias de `border rounded px-3 py-2` e o par
+ * O sistema tinha dezoito cópias de `border rounded-sm px-3 py-2` e o par
  * htmlFor/id só em algumas telas — nas outras, o rótulo ficava desenhado ao
  * lado do campo sem estar associado a ele, e quem usa leitor de tela ouvia
  * "caixa de edição" sem saber do quê.
@@ -22,9 +22,9 @@ import { useId } from 'react';
  */
 
 const CONTROLE =
-  'w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm ' +
+  'w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm ' +
   'text-tinta placeholder:text-tinta-2 disabled:bg-fundo disabled:cursor-not-allowed ' +
-  'aria-[invalid=true]:border-erro';
+  'aria-invalid:border-erro';
 
 function Envolucro({ id, rotulo, opcional, ajuda, erro, children }) {
   return (

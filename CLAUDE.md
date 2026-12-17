@@ -135,6 +135,8 @@ Dependem de decisão do dono do projeto antes de qualquer código:
 - **`require` do backend é sempre literal** (`require('./x')`, nunca `require(variavel)`): a Vercel só empacota o que
   enxerga de forma estática. Com variável, os testes passam (o arquivo está no disco) e a função publicada responde
   500 em tudo com "Cannot find module" (10/11/2026, PR #102). `tests/empacotamento.test.js` confere.
+  Arquivo que uma dependência carrega por atalho do `package.json` (`imports`, como as fontes do `pdfkit`) também
+  fica de fora: vai em `includeFiles` no `backend/vercel.json` (o "Baixar PDF" respondeu 500 na produção, 17/12/2026).
 - **Depois de cada deploy, a API publicada é chamada** (`.github/workflows/publicacao.yml`, no aviso de deploy da
   Vercel e todo dia às 07:41 de Brasília): `/health`, `/health/db` e cada roteador de `app.js` abaixo de 500, na
   produção e, com a variável `CONFERIR_DEMONSTRACAO = sim`, na demo (`scripts/conferir-publicacao.js`; endereços
@@ -176,6 +178,9 @@ Dependem de decisão do dono do projeto antes de qualquer código:
   e numa API que o confirma em `/health/db`; endereço novo do site da demo entra em
   `ORIGENS_EXTRAS` da API e em `demo/frontend/vercel.json`, nunca em `DOMINIOS_FIXOS`.
   `reiniciar-demonstracao.sql` apaga o schema inteiro e só roda no banco marcado.
+- **Teto geral por conta** (`middlewares/limiteDaConta.js`, chamado dentro de `authenticate`, migração 033): 300
+  pedidos por minuto por conta, 429 `LIMITE_DE_PEDIDOS`. As suítes rodam com ele aberto (`tests/apoio/ambiente.js`);
+  só `limiteDaConta.test.js` aperta. Antes de `npm run migrate` na produção, o contador falha em silêncio e não limita.
 - **Erros de servidor (5xx) ficam em `erro_aplicacao`** (migração 028), porque na Vercel Hobby os logs
   duram 1 hora. Sem usuário, IP, query string nem corpo; e-mail na mensagem sai mascarado; 30 dias; teto
   de 100 por minuto. Só o administrador lê (`GET /operacao/erros`, tela de Usuários). Mexeu no que ela

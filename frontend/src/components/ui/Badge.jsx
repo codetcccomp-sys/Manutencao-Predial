@@ -14,7 +14,7 @@ import { ESTADOS, PRIORIDADES } from '../../dominio/rotulos';
  */
 
 const BASE =
-  'inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap';
+  'inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-medium whitespace-nowrap';
 
 export function BadgeEstado({ estado, className = '' }) {
   const definicao = ESTADOS[estado];

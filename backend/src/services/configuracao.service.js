@@ -21,6 +21,10 @@ const CHAVES = {
     minimo: LIMITE_POR_CHAMADO_MINIMO,
     maximo: LIMITE_POR_CHAMADO_TETO,
   },
+  // Retenção (docs/lgpd.md §2): descarta chamado encerrado há 5 anos e anonimiza conta desligada
+  // há 2. Desligada, a rotina diária só conta o que venceria (services/retencao.service.js).
+  // Ligar apaga registro sem volta: é decisão do dono, não efeito de deploy.
+  retencao_automatica: { tipo: 'boolean', padrao: false },
 };
 
 /** O valor serve para a chave? Vale na gravação e também na leitura (ver `ler`). */
@@ -99,4 +103,6 @@ const cadastroExigeAprovacao = (client) => ler('cadastro_exige_aprovacao', clien
 const exige2faGestao = (client) => ler('exigir_2fa_gestao', client);
 const anexosPorChamado = (client) => ler('anexos_por_chamado', client);
 
-module.exports = { listar, definir, cadastroExigeAprovacao, exige2faGestao, anexosPorChamado, CHAVES };
+const retencaoAutomatica = (client) => ler('retencao_automatica', client);
+
+module.exports = { listar, definir, cadastroExigeAprovacao, exige2faGestao, anexosPorChamado, retencaoAutomatica, CHAVES };

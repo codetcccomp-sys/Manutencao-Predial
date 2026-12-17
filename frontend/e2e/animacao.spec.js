@@ -432,6 +432,12 @@ test.describe('com movimento reduzido', () => {
     await entrar(page, cenario.pessoas.gestor);
     await page.goto('/');
     await expect(page.getByText('Em aberto').first()).toBeVisible();
+    // O rótulo chega antes dos números (que dependem da API): no Edge do CI, 500 ms fixos depois
+    // dele às vezes não bastavam e nenhum quadro com valor era gravado (17/12/2026). Espera o
+    // primeiro valor e dá o mesmo meio segundo para uma contagem, se houvesse, aparecer.
+    const comValor = () =>
+      page.evaluate(() => window.__contagens.filter((l) => l.split('|').some((v) => v !== '')).length);
+    await expect.poll(comValor, { timeout: 15_000 }).toBeGreaterThan(0);
     await page.waitForTimeout(500);
 
     const sequencia = await page.evaluate(() => window.__contagens);

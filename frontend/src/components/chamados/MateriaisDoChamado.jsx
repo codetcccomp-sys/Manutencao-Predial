@@ -97,9 +97,9 @@ function MateriaisDoChamado({ chamadoId, podeLancar, ehGestao, aoRegistrar }) {
           {lancados.map((m) => (
             <li
               key={m.material_id}
-              className="flex items-center justify-between gap-3 border border-borda rounded px-3 py-2 text-sm"
+              className="flex items-center justify-between gap-3 border border-borda rounded-sm px-3 py-2 text-sm"
             >
-              <span className="min-w-0 break-words">
+              <span className="min-w-0 wrap-break-word">
                 {m.nome} <span className="text-tinta-2">· {quantidadeLegivel(m.quantidade, m.unidade_medida)}</span>
               </span>
               {podeLancar && (

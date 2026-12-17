@@ -96,7 +96,7 @@ function ExpedienteEFeriados() {
                 value={d.inicio}
                 disabled={!d.ativo}
                 onChange={(e) => mudarDia(d.dia_semana, { inicio: e.target.value })}
-                className="rounded border border-borda-forte bg-superficie px-2 py-1 disabled:opacity-50"
+                className="rounded-sm border border-borda-forte bg-superficie px-2 py-1 disabled:opacity-50"
               />
               <span className="text-tinta-2">às</span>
               <input
@@ -105,7 +105,7 @@ function ExpedienteEFeriados() {
                 value={d.fim}
                 disabled={!d.ativo}
                 onChange={(e) => mudarDia(d.dia_semana, { fim: e.target.value })}
-                className="rounded border border-borda-forte bg-superficie px-2 py-1 disabled:opacity-50"
+                className="rounded-sm border border-borda-forte bg-superficie px-2 py-1 disabled:opacity-50"
               />
             </li>
           ))}
@@ -150,7 +150,7 @@ function ExpedienteEFeriados() {
         ) : (
           <ul className="grid gap-1 text-sm">
             {feriados.map((f) => (
-              <li key={f.data} className="flex items-center justify-between gap-3 rounded border border-borda px-3 py-1.5">
+              <li key={f.data} className="flex items-center justify-between gap-3 rounded-sm border border-borda px-3 py-1.5">
                 <span>
                   <strong>{formatarDia(f.data)}</strong> · {f.descricao}
                 </span>

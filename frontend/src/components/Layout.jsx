@@ -21,7 +21,7 @@ import { rotuloPerfil } from '../dominio/rotulos';
  */
 
 const LINK_BASE =
-  'text-sm font-medium shrink-0 rounded px-2 py-1 transition-colors hover:bg-navy-2';
+  'text-sm font-medium shrink-0 rounded-sm px-2 py-1 transition-colors hover:bg-navy-2';
 
 // `aria-current="page"` não é enfeite: é o que faz um leitor de tela anunciar
 // "página atual" no item ativo. O sublinhado é o mesmo sinal para quem enxerga.
@@ -64,7 +64,7 @@ function Layout() {
       */}
       <a
         href="#conteudo"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-superficie focus:px-4 focus:py-2 focus:font-medium focus:text-navy focus:shadow-md"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-superficie focus:px-4 focus:py-2 focus:font-medium focus:text-navy focus:shadow-md"
       >
         Pular para o conteúdo
       </a>
@@ -82,7 +82,7 @@ function Layout() {
               caber, de propósito: link espremido a ponto de cortar a palavra
               é pior que link na linha de baixo. */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-            <Link to="/" className="mr-2 rounded px-1 shrink-0">
+            <Link to="/" className="mr-2 rounded-sm px-1 shrink-0">
               <Marca invertido />
             </Link>
 
@@ -101,7 +101,7 @@ function Layout() {
             {mostraNovoChamado && (
               <Link
                 to="/chamados/novo"
-                className="alvo-toque shrink-0 rounded bg-white px-3 py-1 text-sm font-medium text-navy hover:bg-fundo"
+                className="alvo-toque shrink-0 rounded-sm bg-white px-3 py-1 text-sm font-medium text-navy hover:bg-fundo"
               >
                 + Novo chamado
               </Link>
@@ -113,7 +113,7 @@ function Layout() {
                 precisa de espaço para o alvo de toque (alvo-toque desenha uma
                 área maior por ::after, que o overflow do próprio link cortaria),
                 e o py-1 o leva de 20px a 28px de altura (WCAG 2.5.8, mínimo 24). */}
-            <Link to="/conta" className="alvo-toque min-w-0 rounded py-1 hover:underline" title="Minha conta">
+            <Link to="/conta" className="alvo-toque min-w-0 rounded-sm py-1 hover:underline" title="Minha conta">
               <span className="block truncate">
                 {usuario?.nome} <span className="text-tinta-clara">({rotuloPerfil(usuario?.perfil)})</span>
               </span>
@@ -124,7 +124,7 @@ function Layout() {
             {!restrito && <Avisos />}
             <button
               onClick={logout}
-              className="bg-navy-2 rounded px-3 py-1 shrink-0 hover:opacity-90"
+              className="bg-navy-2 rounded-sm px-3 py-1 shrink-0 hover:opacity-90"
             >
               Sair
             </button>

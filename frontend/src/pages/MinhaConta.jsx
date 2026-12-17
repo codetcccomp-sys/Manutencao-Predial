@@ -25,7 +25,7 @@ import { rotuloPerfil } from '../dominio/rotulos';
  * antes de a pessoa lê-los.
  */
 function MinhaConta() {
-  const { usuario, logout, concluirDoisFatores } = useAuth();
+  const { usuario, logout, concluirDoisFatores, atualizarNome } = useAuth();
   const recomendada = ['administrador', 'gestor'].includes(usuario?.perfil);
 
   const [situacao, setSituacao] = useState(null);
@@ -37,6 +37,8 @@ function MinhaConta() {
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
   const [copia, setCopia] = useState(''); // '' | 'copiada' | 'falhou'
+  const [nome, setNome] = useState(usuario?.nome ?? '');
+  const [salvandoNome, setSalvandoNome] = useState(false);
 
   const blocoAtivacao = useRef(null);
   const blocoCodigos = useRef(null);
@@ -159,6 +161,24 @@ function MinhaConta() {
     URL.revokeObjectURL(url);
   }
 
+  // O nome com que a pessoa aparece nos chamados. A tela não deixava trocar (09/12/2026).
+  async function salvarNome(e) {
+    e.preventDefault();
+    setErro('');
+    setAviso('');
+    setSalvandoNome(true);
+    try {
+      const { data } = await api.patch('/usuarios/me', { nome });
+      atualizarNome(data.usuario.nome);
+      setNome(data.usuario.nome);
+      setAviso('Nome atualizado.');
+    } catch (err) {
+      setErro(err.response?.data?.erro?.mensagem || 'Não foi possível trocar o nome.');
+    } finally {
+      setSalvandoNome(false);
+    }
+  }
+
   // "Sair de todos" encerra esta sessão também: entre o logout e o
   // redirecionamento da rota protegida, não há mais quem mostrar.
   if (!usuario) return null;
@@ -179,6 +199,26 @@ function MinhaConta() {
       )}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       {aviso && <Aviso tipo="sucesso">{aviso}</Aviso>}
+
+      {/* Com o 2FA pendente, a API só atende esta tela para ligar a verificação: o nome espera. */}
+      {!usuario.dois_fatores_pendente && (
+        <Cartao titulo="Seu nome">
+          <form onSubmit={salvarNome} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+            <Campo
+              rotulo="Nome"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              minLength={3}
+              maxLength={150}
+              autoComplete="name"
+              ajuda="É como você aparece nos chamados, comentários e avisos."
+            />
+            <Botao type="submit" carregando={salvandoNome} disabled={nome.trim() === usuario.nome}>
+              Salvar nome
+            </Botao>
+          </form>
+        </Cartao>
+      )}
 
       <Cartao
         titulo="Verificação em duas etapas"
@@ -255,7 +295,7 @@ function MinhaConta() {
                   No aplicativo autenticador, adicione uma conta lendo o QR Code.
                   {/* Só em tela de toque: no computador o link não leva a lugar
                       nenhum, e no celular é o caminho principal. */}
-                  <span className="mt-1 hidden [@media(pointer:coarse)]:block">
+                  <span className="mt-1 hidden pointer-coarse:block">
                     Neste celular não dá para ler o QR Code da própria tela.{' '}
                     <a
                       href={cadastro.endereco}
@@ -269,7 +309,7 @@ function MinhaConta() {
                 <li>
                   Sem câmera? Copie a chave e cole no aplicativo:
                   <span className="mt-1 flex flex-wrap items-center gap-2">
-                    <code className="select-all break-words rounded bg-fundo px-1 font-mono">
+                    <code className="select-all wrap-break-word rounded-sm bg-fundo px-1 font-mono">
                       {cadastro.segredo.replace(/(.{4})/g, '$1 ').trim()}
                     </code>
                     <Botao tamanho="sm" onClick={copiarChave}>
@@ -360,7 +400,7 @@ function MinhaConta() {
             tabIndex={-1}
             role="region"
             aria-label="Códigos de recuperação"
-            className="mt-4 grid gap-3 rounded border border-atencao/40 bg-atencao-tenue p-4 text-sm"
+            className="mt-4 grid gap-3 rounded-sm border border-atencao/40 bg-atencao-tenue p-4 text-sm"
           >
             <p className="font-medium text-atencao">
               Guarde estes códigos agora: eles não aparecem de novo. Cada um entra uma vez, para quando

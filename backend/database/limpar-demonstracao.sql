@@ -47,7 +47,8 @@ BEGIN
 END $$;
 LOCK TABLE chamado, historico_chamado, comentario, anexo, avaliacao, chamado_material, notificacao,
            usuario, equipe_tecnico, plano_preventivo, regra_distribuicao, configuracao, sla_versao,
-           recuperacao_senha, codigo_recuperacao_2fa, tentativa_login, tentativa_recuperacao
+           recuperacao_senha, codigo_recuperacao_2fa, tentativa_login, tentativa_recuperacao,
+           uso_api_minuto
   IN EXCLUSIVE MODE;
 
 -- 2. Travas de segurança: lista declarada, e-mails que existem, alguém para administrar.
@@ -162,6 +163,8 @@ DELETE FROM usuario WHERE id IN (SELECT id FROM limpeza_contas WHERE NOT fica);
 -- entrar; recomeçam zerados, como o resto.
 DELETE FROM tentativa_login;
 DELETE FROM tentativa_recuperacao;
+-- A contagem de pedidos por minuto (teto por conta, migração 033) também.
+DELETE FROM uso_api_minuto;
 
 -- 7. O resumo: quanto havia, quanto ficou, e quem ficou.
 SELECT item, antes, depois

@@ -62,6 +62,7 @@ pessoa indiretamente, como o endereço de rede.
 | `erro_aplicacao` | rota (sem query string), código e mensagem do erro, com e-mails mascarados; **sem usuário, IP nem corpo**. Do servidor (5xx) e da tela (método `TELA`, a tela pelo modelo da rota) | Achar defeito (a Vercel Hobby guarda os logs por 1 hora) |
 | `telemetria_diaria` | **só contadores** por dia: aberturas por tela (pelo modelo da rota), ações e medidas de desempenho (soma, quantidade, pior valor); **nenhuma coluna de pessoa, sessão, IP ou aparelho** | Saber o que se usa e o que está lento (migração 031) |
 | `tentativa_cadastro` | **IP** de cada pedido de cadastro, sem o e-mail | Conter cadastro em massa (a fila de pendentes e a CPU da função) |
+| `uso_api_minuto` | conta e **número** de pedidos dela em cada minuto; sem rota, corpo nem IP | Teto geral de pedidos por conta (migração 033, `middlewares/limiteDaConta.js`) |
 | `recuperacao_senha` | **IP** de quem pediu, hash do token | Rastrear pedido de troca de senha |
 | `usuario`, `codigo_recuperacao_2fa` | chave do aplicativo autenticador e data de ativação; códigos de recuperação em hash | Verificação em duas etapas (só de quem liga) |
 
@@ -95,6 +96,7 @@ O que o sistema **já apaga sozinho**, sem ninguém pedir:
 | --- | --- | --- |
 | Tentativas de login | **24 horas** | `middlewares/rateLimit.js` |
 | Pedidos de cadastro (só o IP) | **24 horas** | `middlewares/rateLimit.js` |
+| Contagem de pedidos por conta e minuto | **1 hora** | `middlewares/limiteDaConta.js` |
 | Pedidos de redefinição de senha | **7 dias** | `services/recuperacao.service.js` |
 | Erros de servidor e de tela | **30 dias** | `services/erros.service.js` |
 | Contadores de uso e desempenho | **90 dias** | `services/telemetria.service.js` |
@@ -123,11 +125,16 @@ não dado sobre a pessoa: o que interessa ali é o que foi feito no prédio. A
 conta segue prazo mais curto porque o que ela guarda — nome e e-mail — é
 sobre a pessoa e nada mais.
 
-**Nenhum dos dois prazos é executado automaticamente hoje.** A anonimização de
-conta existe como procedimento sob pedido (seção 5); o descarte de chamados
-antigos não existe, e nada no sistema apaga chamado. Quando o piloto chegar
-a cinco anos, isso precisará de código — o que é um problema de 2031, mas
-ficar escrito evita que vire surpresa.
+**Os dois prazos têm rotina, desligada por padrão** (`services/retencao.service.js`, desde
+14/12/2026). Uma vez por dia, na passagem de 15 minutos do agendador, ela conta os chamados
+encerrados (concluídos ou cancelados) há mais de 5 anos e as contas desligadas há mais de 2, e
+grava os números na tarefa "Prazos de guarda" (`execucao_tarefa`). **Só apaga com a chave
+`retencao_automatica` ligada pela administração**: aí descarta até 100 chamados por dia (com
+histórico, comentários, avaliação, materiais, anexos e avisos) e anonimiza as contas vencidas pelo
+mesmo caminho do pedido de remoção (seção 5). Chamado com anexo no Storage espera: a linha sairia e
+o arquivo ficaria. A data do desligamento é `usuario.desativado_em` (migração 034), gravada ao
+desativar pela tela; quem já estava desligado na migração conta a partir dela. Ligar é decisão do
+responsável (seção 4): o descarte não tem volta.
 
 ---
 
@@ -354,7 +361,9 @@ Apaga junto o que só existe por causa da pessoa: suas notificações, suas
 tentativas de login e seus pedidos de recuperação de senha — este último é o
 que guarda IP. A contagem de cadastros (`tentativa_cadastro`) não guarda e-mail nem
 nada que a ligue a uma pessoa: não há o que apagar por pedido, e ela some sozinha
-em 24 horas.
+em 24 horas. A contagem de pedidos por minuto (`uso_api_minuto`) guarda só um número
+ao lado da conta e some sozinha em 1 hora; não é apagada na anonimização, que não
+deve falhar por causa dela.
 
 Preserva chamados, comentários, avaliações, anexos e histórico, agora
 assinados por "Usuário removido".

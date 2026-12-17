@@ -181,7 +181,29 @@ async function atualizar(id, { nome, perfil, ativo }, autor) {
     params
   );
 
+  if (ativo !== undefined) await marcarDesligamento(id, ativo);
+
   return rows[0];
+}
+
+/**
+ * Quando a conta foi desligada, para a retenção (2 anos, docs/lgpd.md §2). Reativar apaga a data;
+ * desativar de novo uma conta já desativada não a move.
+ *
+ * Consulta à parte, e tolerante à coluna ausente (42703): até `npm run migrate` aplicar a 034 na
+ * produção, desativar pela tela tem de continuar funcionando.
+ */
+async function marcarDesligamento(id, ativo) {
+  try {
+    await pool.query(
+      `UPDATE usuario SET desativado_em = CASE WHEN $2 THEN NULL ELSE COALESCE(desativado_em, now()) END
+        WHERE id = $1`,
+      [id, ativo]
+    );
+  } catch (err) {
+    if (err.code !== '42703') throw err;
+    console.error('[usuarios] sem a coluna desativado_em (migração 034 pendente):', err.message);
+  }
 }
 
 /**
@@ -337,4 +359,19 @@ async function recusar(ids) {
   return rows.map((r) => r.id);
 }
 
-module.exports = { listar, buscarPorId, atualizar, anonimizar, aprovar, recusar };
+/**
+ * A própria pessoa troca o nome com que aparece nos chamados e na linha do tempo.
+ *
+ * Só o nome: perfil e situação mudam pela administração (`atualizar`). O histórico guarda a
+ * pessoa, não o nome escrito, então o nome novo vale também para o que ela já fez.
+ */
+async function atualizarProprioNome(id, nome) {
+  const { rows } = await pool.query(
+    `UPDATE usuario SET nome = $1 WHERE id = $2 AND ativo AND anonimizado_em IS NULL RETURNING ${CAMPOS}`,
+    [normalizarNome(nome), id]
+  );
+  if (!rows[0]) throw new AppError('Conta não encontrada.', 404, 'USUARIO_NAO_ENCONTRADO');
+  return rows[0];
+}
+
+module.exports = { listar, buscarPorId, atualizar, atualizarProprioNome, anonimizar, aprovar, recusar };

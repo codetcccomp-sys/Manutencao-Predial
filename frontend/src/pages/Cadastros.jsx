@@ -243,12 +243,12 @@ function Cadastros() {
                     required={n.obrigatorio}
                     value={novoLocal[n.campo]}
                     onChange={(e) => setNovoLocal({ ...novoLocal, [n.campo]: e.target.value })}
-                    className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+                    className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
                   />
                 </label>
               ))}
             </div>
-            <button className="alvo-toque inline-flex items-center justify-center justify-self-start rounded bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+            <button className="alvo-toque inline-flex items-center justify-center justify-self-start rounded-sm bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
               Cadastrar
             </button>
           </form>
@@ -294,7 +294,7 @@ function Cadastros() {
             {importando && <p className="text-sm text-tinta-2">Importando...</p>}
 
             {relatorio && (
-              <div className="bg-sucesso-tenue text-green-800 text-sm rounded p-3 grid gap-1">
+              <div className="bg-sucesso-tenue text-green-800 text-sm rounded-sm p-3 grid gap-1">
                 <p>
                   {relatorio.criados} {relatorio.criados === 1 ? 'local criado' : 'locais criados'}
                   {relatorio.ja_existiam > 0 &&
@@ -347,7 +347,7 @@ function Cadastros() {
                   setQuantosLocais(PASSO_DA_LISTA);
                 }}
                 placeholder="Filtrar locais"
-                className="min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm sm:w-64"
+                className="min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm sm:w-64"
               />
             </div>
             <p className="text-xs text-tinta-2 mb-3">
@@ -421,9 +421,9 @@ function Cadastros() {
                 minLength={3}
                 value={novaCategoria}
                 onChange={(e) => setNovaCategoria(e.target.value)}
-                className="min-w-0 flex-1 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+                className="min-w-0 flex-1 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
               />
-              <button className="alvo-toque inline-flex items-center justify-center rounded bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+              <button className="alvo-toque inline-flex items-center justify-center rounded-sm bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
                 Cadastrar
               </button>
             </div>
@@ -433,7 +433,7 @@ function Cadastros() {
             <h2 className="font-medium text-navy mb-3">Cadastradas</h2>
             <ul className="grid gap-2 text-sm">
               {categorias.map((c) => (
-                <li key={c.id} className="flex items-center gap-2 border rounded px-3 py-2">
+                <li key={c.id} className="flex items-center gap-2 border rounded-sm px-3 py-2">
                   <input
                     type="text"
                     defaultValue={c.nome}
@@ -443,7 +443,7 @@ function Cadastros() {
                         executar(() => api.patch(`/categorias/${c.id}`, { nome }), 'Categoria renomeada.');
                       }
                     }}
-                    className="min-w-0 flex-1 rounded border border-borda-forte bg-superficie px-2 py-1 text-sm"
+                    className="min-w-0 flex-1 rounded-sm border border-borda-forte bg-superficie px-2 py-1 text-sm"
                   />
                 </li>
               ))}
@@ -472,9 +472,9 @@ function Cadastros() {
                 minLength={2}
                 value={novaEquipe}
                 onChange={(e) => setNovaEquipe(e.target.value)}
-                className="min-w-0 flex-1 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+                className="min-w-0 flex-1 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
               />
-              <button className="alvo-toque inline-flex items-center justify-center rounded bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
+              <button className="alvo-toque inline-flex items-center justify-center rounded-sm bg-navy px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2">
                 Cadastrar
               </button>
             </div>
@@ -484,7 +484,7 @@ function Cadastros() {
             <h2 className="font-medium text-navy">Cadastradas</h2>
             <ul className="grid gap-2 text-sm">
               {equipes.map((e) => (
-                <li key={e.id} className={`border rounded px-3 py-2 ${e.ativo ? '' : 'opacity-60'}`}>
+                <li key={e.id} className={`border rounded-sm px-3 py-2 ${e.ativo ? '' : 'opacity-60'}`}>
                   <div className="flex items-center justify-between gap-3">
                     <button
                       onClick={() => abrirEquipe(e.id)}
@@ -543,7 +543,7 @@ function Cadastros() {
                             abrirEquipe(e.id);
                           });
                         }}
-                        className="border rounded px-2 py-1 text-xs"
+                        className="border rounded-sm px-2 py-1 text-xs"
                       >
                         <option value="">Adicionar técnico...</option>
                         {tecnicos

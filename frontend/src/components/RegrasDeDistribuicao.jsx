@@ -210,7 +210,7 @@ function RegrasDeDistribuicao({ categorias, equipes, locais }) {
             {regras.map((r) => (
               <li
                 key={r.id}
-                className={`grid gap-1 rounded border border-borda px-3 py-2 ${r.ativo ? '' : 'opacity-60'}`}
+                className={`grid gap-1 rounded-sm border border-borda px-3 py-2 ${r.ativo ? '' : 'opacity-60'}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">

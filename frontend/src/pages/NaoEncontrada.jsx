@@ -37,7 +37,7 @@ function NaoEncontrada() {
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Link
             to={destino}
-            className="alvo-toque inline-flex items-center justify-center gap-2 rounded bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2"
+            className="alvo-toque inline-flex items-center justify-center gap-2 rounded-sm bg-navy px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-navy-2"
           >
             {rotulo}
           </Link>

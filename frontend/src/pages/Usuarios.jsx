@@ -8,10 +8,12 @@ import CabecalhoDePagina from '../components/ui/CabecalhoDePagina';
 import Botao from '../components/ui/Botao';
 import { Esqueleto, Regiao } from '../components/ui/Estados';
 import Confirmacao from '../components/ui/Confirmacao';
+import { Campo } from '../components/ui/Campo';
 import MostrarMais from '../components/ui/MostrarMais';
 import CadastrosPendentes from '../components/CadastrosPendentes';
 import ExigenciaDoisFatores from '../components/ExigenciaDoisFatores';
 import LimiteDeAnexos from '../components/LimiteDeAnexos';
+import PrazosDeGuarda from '../components/PrazosDeGuarda';
 import ErrosDoSistema from '../components/ErrosDoSistema';
 import UsoEDesempenho from '../components/UsoEDesempenho';
 import { MINIMO_SENHA } from '../dominio/senha';
@@ -37,7 +39,7 @@ const MINIMO_PARA_FILTRAR = 12;
 const FORMULARIO_VAZIO = { nome: '', email: '', senha: '', perfil: 'tecnico' };
 
 function Usuarios() {
-  const { usuario } = useAuth();
+  const { usuario, atualizarNome } = useAuth();
   const ehAdministrador = usuario.perfil === 'administrador';
 
   const [usuarios, setUsuarios] = useState([]);
@@ -53,6 +55,11 @@ function Usuarios() {
   const [aRedefinir2fa, setARedefinir2fa] = useState(null);
   const [redefinindo, setRedefinindo] = useState(false);
   const [anonimizando, setAnonimizando] = useState(false);
+  // Quem está sendo renomeado, e o nome em edição. A API aceitava o nome novo desde o começo;
+  // faltava a tela (achado de 09/12/2026, quando um nome precisou mudar no dia da apresentação).
+  const [aRenomear, setARenomear] = useState(null);
+  const [nomeNovo, setNomeNovo] = useState('');
+  const [renomeando, setRenomeando] = useState(false);
 
   const carregar = useCallback(() => {
     setCarregando(true);
@@ -114,6 +121,29 @@ function Usuarios() {
     }
   }
 
+  function abrirRenomear(u) {
+    setNomeNovo(u.nome);
+    setARenomear(u);
+  }
+
+  async function renomear() {
+    setErro('');
+    setAviso('');
+    setRenomeando(true);
+    try {
+      const { data } = await api.patch(`/usuarios/${aRenomear.id}`, { nome: nomeNovo });
+      if (aRenomear.id === usuario.id) atualizarNome(data.usuario.nome);
+      setAviso(`${aRenomear.nome} agora aparece como ${data.usuario.nome}.`);
+      setARenomear(null);
+      carregar();
+    } catch (err) {
+      setErro(err.response?.data?.erro?.mensagem || 'Não foi possível trocar o nome.');
+      setARenomear(null);
+    } finally {
+      setRenomeando(false);
+    }
+  }
+
   async function anonimizar() {
     setErro('');
     setAviso('');
@@ -157,13 +187,15 @@ function Usuarios() {
       <CabecalhoDePagina titulo="Usuários" className="mb-0" />
 
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
-      {aviso && <div className="bg-sucesso-tenue text-sucesso text-sm rounded p-3">{aviso}</div>}
+      {aviso && <div className="bg-sucesso-tenue text-sucesso text-sm rounded-sm p-3">{aviso}</div>}
 
       <CadastrosPendentes comConfiguracao />
 
       {!carregando && <ExigenciaDoisFatores usuarios={usuarios} />}
 
       <LimiteDeAnexos />
+
+      {ehAdministrador && <PrazosDeGuarda />}
 
       <form onSubmit={criar} className="bg-superficie rounded-lg border border-borda shadow-sm p-6 grid gap-3">
         <h2 className="font-medium text-navy">Cadastrar usuário</h2>
@@ -177,7 +209,7 @@ function Usuarios() {
               minLength={3}
               value={novo.nome}
               onChange={(e) => setNovo({ ...novo, nome: e.target.value })}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
 
@@ -188,7 +220,7 @@ function Usuarios() {
               type="email"
               value={novo.email}
               onChange={(e) => setNovo({ ...novo, email: e.target.value })}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
 
@@ -200,7 +232,7 @@ function Usuarios() {
               minLength={MINIMO_SENHA}
               value={novo.senha}
               onChange={(e) => setNovo({ ...novo, senha: e.target.value })}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             />
           </label>
 
@@ -209,7 +241,7 @@ function Usuarios() {
             <select
               value={novo.perfil}
               onChange={(e) => setNovo({ ...novo, perfil: e.target.value })}
-              className="w-full min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm"
+              className="w-full min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm"
             >
               {PERFIS.map((p) => (
                 <option key={p.valor} value={p.valor}>
@@ -222,7 +254,7 @@ function Usuarios() {
 
         <button
           disabled={salvando}
-          className="bg-navy text-white rounded py-2 font-medium hover:bg-navy-2 disabled:opacity-60 justify-self-start px-6"
+          className="bg-navy text-white rounded-sm py-2 font-medium hover:bg-navy-2 disabled:opacity-60 justify-self-start px-6"
         >
           {salvando ? 'Cadastrando...' : 'Cadastrar'}
         </button>
@@ -244,7 +276,7 @@ function Usuarios() {
                 setQuantos(PASSO_DA_LISTA);
               }}
               placeholder="Filtrar por nome ou e-mail"
-              className="min-w-0 rounded border border-borda-forte bg-superficie px-3 py-2 text-sm sm:w-64"
+              className="min-w-0 rounded-sm border border-borda-forte bg-superficie px-3 py-2 text-sm sm:w-64"
             />
           )}
         </div>
@@ -301,7 +333,7 @@ function Usuarios() {
                     value={u.perfil}
                     disabled={u.id === usuario.id || Boolean(u.anonimizado_em)}
                     onChange={(e) => alterar(u.id, { perfil: e.target.value })}
-                    className={`rounded px-2 py-1 text-xs ${PERFIL_COR[u.perfil]} disabled:cursor-not-allowed`}
+                    className={`rounded-sm px-2 py-1 text-xs ${PERFIL_COR[u.perfil]} disabled:cursor-not-allowed`}
                     title={u.id === usuario.id ? 'Não é possível alterar o próprio perfil.' : undefined}
                   >
                     {PERFIS.map((p) => (
@@ -338,6 +370,9 @@ function Usuarios() {
                   <span className="text-xs text-tinta-2">—</span>
                 ) : (
                   <div className="flex flex-wrap gap-2">
+                    <Botao variante="discreta" tamanho="sm" onClick={() => abrirRenomear(u)} aria-label={`Trocar nome de ${u.nome}`}>
+                      Trocar nome
+                    </Botao>
                     <Botao
                       variante="discreta"
                       tamanho="sm"
@@ -392,6 +427,24 @@ function Usuarios() {
           Confirme por outro canal que o pedido veio mesmo da pessoa: quem tem a senha dela e pede
           isso está pedindo para tirar a última proteção da conta.
         </p>
+      </Confirmacao>
+
+      <Confirmacao
+        aberto={Boolean(aRenomear)}
+        titulo={aRenomear ? `Trocar o nome de ${aRenomear.nome}` : ''}
+        rotuloConfirmar="Salvar"
+        carregando={renomeando}
+        onConfirmar={renomear}
+        onCancelar={() => setARenomear(null)}
+      >
+        <Campo
+          rotulo="Nome"
+          value={nomeNovo}
+          onChange={(e) => setNomeNovo(e.target.value)}
+          minLength={3}
+          maxLength={150}
+          ajuda="Vale também para os chamados e comentários que a pessoa já registrou."
+        />
       </Confirmacao>
 
       <Confirmacao

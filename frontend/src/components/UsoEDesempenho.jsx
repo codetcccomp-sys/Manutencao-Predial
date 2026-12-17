@@ -99,7 +99,7 @@ function UsoEDesempenho() {
                 <p className="text-sm text-tinta-2">Ainda não há medidas neste período.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[34rem] text-left text-sm">
+                  <table className="w-full min-w-136 text-left text-sm">
                     <caption className="sr-only">Uso e desempenho de cada tela</caption>
                     <thead>
                       <tr className="border-b border-borda text-xs text-tinta-2">

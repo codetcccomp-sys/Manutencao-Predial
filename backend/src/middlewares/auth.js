@@ -3,6 +3,7 @@ const pool = require('../config/db');
 const { AppError } = require('./errorHandler');
 const { tokenDa, exigeCabecalhoCsrf } = require('../services/sessao.service');
 const configuracaoService = require('../services/configuracao.service');
+const { passouDoTeto, erroDeTeto } = require('./limiteDaConta');
 
 const PERFIS_DA_GESTAO = ['gestor', 'administrador'];
 
@@ -85,6 +86,14 @@ function autenticar({ permitirSem2fa = false } = {}) {
       // ainda não revogou nada.
       if (!conta || !conta.ativo || conta.anonimizado_em || (payload.sv ?? 0) !== conta.sessao_versao) {
         return next(new AppError('Sessão encerrada. Entre novamente.', 401, 'SESSAO_ENCERRADA'));
+      }
+
+      // Teto geral por conta (middlewares/limiteDaConta.js). Conta uma vez por pedido, mesmo que
+      // a rota passe por `authenticate` de novo, e só conta sessão válida: token falso nem chega
+      // aqui, e não gasta a vaga de ninguém.
+      if (!req.contadoNoTeto) {
+        req.contadoNoTeto = true;
+        if (await passouDoTeto(conta.id)) return next(erroDeTeto(res));
       }
 
       // A configuração só é lida para quem ela pode alcançar: gestão sem a
