@@ -5,6 +5,8 @@ const execucoes = require('../services/execucoes.service');
 const erros = require('../services/erros.service');
 const armazenamentoUso = require('../services/armazenamentoUso.service');
 const telemetria = require('../services/telemetria.service');
+const retencao = require('../services/retencao.service');
+const configuracao = require('../services/configuracao.service');
 
 const router = Router();
 
@@ -46,6 +48,21 @@ router.get(
   authorize('administrador'),
   asyncHandler(async (req, res) => {
     res.json(await telemetria.resumo({ dias: req.query.dias }));
+  })
+);
+
+// Prazos de guarda (docs/lgpd.md §2): quanto sairia hoje, para a administração decidir antes de
+// ligar `retencao_automatica` na tela de Usuários.
+router.get(
+  '/retencao',
+  authorize('administrador'),
+  asyncHandler(async (req, res) => {
+    res.json({
+      ligada: await configuracao.retencaoAutomatica(),
+      anos_chamado: retencao.ANOS_CHAMADO,
+      anos_conta: retencao.ANOS_CONTA,
+      vencidos: await retencao.contar(),
+    });
   })
 );
 

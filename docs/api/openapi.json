@@ -1,0 +1,3232 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Conserva Predial — API",
+    "version": "1.0.0",
+    "description": "Contrato das rotas da API em Express. `backend/tests/contratoDaApi.test.js` falha se o código ganhar rota que não está aqui, ou se este arquivo citar rota que não existe. Toda rota com sessão aceita o cookie `conserva_sessao` (a tela) ou `Authorization: Bearer` (scripts); escrita pelo cookie exige o cabeçalho `X-Conserva: 1`. Entrada malformada é 4xx, nunca 500."
+  },
+  "servers": [
+    {
+      "url": "https://manutencao-predial-backend-delta.vercel.app",
+      "description": "Produção (o destino de /api no frontend/vercel.json)"
+    },
+    {
+      "url": "http://localhost:3333",
+      "description": "Desenvolvimento"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Saúde"
+        ],
+        "summary": "Sobe? Responde sem tocar no banco.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/health/db": {
+      "get": {
+        "tags": [
+          "Saúde"
+        ],
+        "summary": "Consulta uma tabela de verdade; diz se o banco é de demonstração.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/auth/registrar": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Cadastro público (sempre 202, mesmo corpo para e-mail novo e repetido; teto por IP e dia).",
+        "security": [],
+        "responses": {
+          "202": {
+            "description": "Pedido recebido."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Entrar com e-mail e senha (com 2FA, devolve só o desafio).",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/auth/google": {
+      "get": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Se o login pelo Google está configurado.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Entrar com a credencial do Google.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/auth/login/2fa": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Segundo passo do login: código TOTP ou de recuperação.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/auth/sair": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Encerra esta sessão (apaga o cookie).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/auth/sair-de-todos": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Encerra todas as sessões da conta.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/auth/2fa": {
+      "get": {
+        "tags": [
+          "Verificação em duas etapas"
+        ],
+        "summary": "Situação da verificação da própria conta.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/auth/2fa/iniciar": {
+      "post": {
+        "tags": [
+          "Verificação em duas etapas"
+        ],
+        "summary": "Gera a chave e o QR Code para o aplicativo autenticador.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/auth/2fa/ativar": {
+      "post": {
+        "tags": [
+          "Verificação em duas etapas"
+        ],
+        "summary": "Confirma o primeiro código e liga a verificação.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/auth/2fa/desativar": {
+      "post": {
+        "tags": [
+          "Verificação em duas etapas"
+        ],
+        "summary": "Desliga a verificação (pede senha e código).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/auth/2fa/codigos": {
+      "post": {
+        "tags": [
+          "Verificação em duas etapas"
+        ],
+        "summary": "Gera novos códigos de recuperação.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/auth/recuperar-senha": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Pede o e-mail de troca de senha (mesma resposta com ou sem conta).",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/auth/redefinir-senha": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "summary": "Troca a senha com o token do e-mail.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/chamados": {
+      "post": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Abre um chamado (prioridade calculada pelo servidor a partir da situação).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Criado."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Fila com filtros, ordenação e paginação, conforme o perfil.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/chamados/{id}": {
+      "get": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Chamado completo, com histórico, contexto e avaliação.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Corrige título, descrição, categoria, local ou equipamento (RN03).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/atribuir": {
+      "patch": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Atribui ou reatribui técnico/equipe (RF05; gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/reabertura": {
+      "post": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Reabre chamado concluído (RN09; fora de 48 h, só a gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/estado": {
+      "patch": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Muda o estado (RN05, RN06, RN07 com EPI, RN08).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/execucao": {
+      "patch": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Registra diagnóstico e tempo empregado (RF07).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/priorizacao": {
+      "patch": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "Registra os fatores e a prioridade (RF04; gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/avaliacao": {
+      "post": {
+        "tags": [
+          "Chamados"
+        ],
+        "summary": "O solicitante confirma a solução e avalia (RF09).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/materiais": {
+      "get": {
+        "tags": [
+          "Materiais do chamado"
+        ],
+        "summary": "Materiais lançados no atendimento.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Materiais do chamado"
+        ],
+        "summary": "Lança material do catálogo (RF07; atendimento aberto).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/materiais/{materialId}": {
+      "delete": {
+        "tags": [
+          "Materiais do chamado"
+        ],
+        "summary": "Retira um lançamento de material.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "materialId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/comentarios": {
+      "get": {
+        "tags": [
+          "Comentários"
+        ],
+        "summary": "Conversa do chamado.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Comentários"
+        ],
+        "summary": "Acrescenta um comentário (avisa quem participa).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/anexos": {
+      "get": {
+        "tags": [
+          "Anexos"
+        ],
+        "summary": "Lista os anexos e o limite em vigor (RF03).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Anexos"
+        ],
+        "summary": "Envia foto ou PDF (multipart, campo `arquivo`).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/anexos/{anexoId}/conteudo": {
+      "get": {
+        "tags": [
+          "Anexos"
+        ],
+        "summary": "Baixa o arquivo.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "anexoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/chamados/{id}/anexos/{anexoId}": {
+      "delete": {
+        "tags": [
+          "Anexos"
+        ],
+        "summary": "Remove um anexo (autor ou gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "anexoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/usuarios/me": {
+      "get": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "A própria conta.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "Troca o próprio nome (3 a 150 caracteres).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/usuarios": {
+      "get": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "Lista as contas (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "Cria conta (administração).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Criado."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/usuarios/aprovar": {
+      "post": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "Aprova cadastros pendentes (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/usuarios/recusar": {
+      "post": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "Recusa cadastros pendentes (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/usuarios/{id}": {
+      "patch": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "Altera nome, perfil ou situação (administração).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/usuarios/{id}/anonimizar": {
+      "post": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "Atende pedido de remoção anonimizando a conta (LGPD).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/usuarios/{id}/2fa/redefinir": {
+      "post": {
+        "tags": [
+          "Contas"
+        ],
+        "summary": "Desliga a verificação de quem perdeu o celular (administração).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/locais": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Lista os locais.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Cria local (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/locais/importar": {
+      "post": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Importa locais de planilha CSV (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/locais/{id}": {
+      "patch": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Altera ou desativa local (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/equipamentos": {
+      "get": {
+        "tags": [
+          "Equipamentos"
+        ],
+        "summary": "Lista os equipamentos.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Equipamentos"
+        ],
+        "summary": "Cadastra equipamento (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/equipamentos/codigo/{codigo}": {
+      "get": {
+        "tags": [
+          "Equipamentos"
+        ],
+        "summary": "Busca pelo código do QR.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/equipamentos/{id}": {
+      "get": {
+        "tags": [
+          "Equipamentos"
+        ],
+        "summary": "Ficha do equipamento, com histórico.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Equipamentos"
+        ],
+        "summary": "Altera equipamento (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/planos-preventivos": {
+      "get": {
+        "tags": [
+          "Manutenção preventiva"
+        ],
+        "summary": "Lista os planos.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Manutenção preventiva"
+        ],
+        "summary": "Cria plano (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/planos-preventivos/{id}": {
+      "get": {
+        "tags": [
+          "Manutenção preventiva"
+        ],
+        "summary": "Detalhe do plano.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Manutenção preventiva"
+        ],
+        "summary": "Altera, liga ou desliga plano (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/planos-preventivos/{id}/gerar": {
+      "post": {
+        "tags": [
+          "Manutenção preventiva"
+        ],
+        "summary": "Gera agora o chamado do plano (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/categorias": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Lista as categorias.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Cria categoria (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/categorias/{id}": {
+      "patch": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Altera categoria (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/equipes": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Lista as equipes.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Cria equipe (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/equipes/{id}": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Equipe com os técnicos.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Altera equipe (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/equipes/{id}/tecnicos": {
+      "post": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Põe técnico na equipe (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/equipes/{id}/tecnicos/{usuarioId}": {
+      "delete": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Tira técnico da equipe (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/materiais": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Catálogo de materiais.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Cadastra material (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/materiais/{id}": {
+      "patch": {
+        "tags": [
+          "Cadastros"
+        ],
+        "summary": "Altera material (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/relatorios/resumo": {
+      "get": {
+        "tags": [
+          "Relatórios"
+        ],
+        "summary": "Indicadores do período (RF10).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/relatorios/desempenho": {
+      "get": {
+        "tags": [
+          "Relatórios"
+        ],
+        "summary": "Tempos de atendimento e solução.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/relatorios/serie": {
+      "get": {
+        "tags": [
+          "Relatórios"
+        ],
+        "summary": "Chamados por dia.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/relatorios/preventiva": {
+      "get": {
+        "tags": [
+          "Relatórios"
+        ],
+        "summary": "Cumprimento da preventiva.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/relatorios/tecnicos": {
+      "get": {
+        "tags": [
+          "Relatórios"
+        ],
+        "summary": "Produção por técnico.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/relatorios/exportar/chamados.csv": {
+      "get": {
+        "tags": [
+          "Relatórios"
+        ],
+        "summary": "Planilha dos chamados do período.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/relatorios/exportar/resumo.pdf": {
+      "get": {
+        "tags": [
+          "Relatórios"
+        ],
+        "summary": "Resumo em PDF.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/notificacoes": {
+      "get": {
+        "tags": [
+          "Avisos"
+        ],
+        "summary": "Avisos do sino.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/notificacoes/{id}/lida": {
+      "patch": {
+        "tags": [
+          "Avisos"
+        ],
+        "summary": "Marca aviso como lido.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/sla": {
+      "get": {
+        "tags": [
+          "Prazos"
+        ],
+        "summary": "Prazos por prioridade.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/sla/expediente": {
+      "get": {
+        "tags": [
+          "Prazos"
+        ],
+        "summary": "Expediente usado nas horas úteis.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Prazos"
+        ],
+        "summary": "Define o expediente (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/sla/feriados": {
+      "get": {
+        "tags": [
+          "Prazos"
+        ],
+        "summary": "Feriados.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Prazos"
+        ],
+        "summary": "Cadastra feriado (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/sla/historico": {
+      "get": {
+        "tags": [
+          "Prazos"
+        ],
+        "summary": "Versões da política de prazos (RN12).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/sla/feriados/{data}": {
+      "delete": {
+        "tags": [
+          "Prazos"
+        ],
+        "summary": "Remove feriado (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "data",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/sla/{prioridade}": {
+      "patch": {
+        "tags": [
+          "Prazos"
+        ],
+        "summary": "Altera o prazo de uma prioridade (gera versão; gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "prioridade",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/regras-priorizacao/vigente": {
+      "get": {
+        "tags": [
+          "Regras"
+        ],
+        "summary": "Regra de priorização em vigor.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/regras-priorizacao/simular": {
+      "post": {
+        "tags": [
+          "Regras"
+        ],
+        "summary": "Sugestão de prioridade para três fatores.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/regras-priorizacao": {
+      "get": {
+        "tags": [
+          "Regras"
+        ],
+        "summary": "Versões da regra de priorização.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Regras"
+        ],
+        "summary": "Publica nova versão da regra (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/regras-distribuicao": {
+      "get": {
+        "tags": [
+          "Regras"
+        ],
+        "summary": "Regras de distribuição automática.",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Regras"
+        ],
+        "summary": "Cria regra de distribuição (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/regras-distribuicao/{id}": {
+      "patch": {
+        "tags": [
+          "Regras"
+        ],
+        "summary": "Altera regra de distribuição (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/configuracoes": {
+      "get": {
+        "tags": [
+          "Configuração"
+        ],
+        "summary": "Chaves de configuração (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Configuração"
+        ],
+        "summary": "Altera chaves (administração; ex.: `exigir_2fa_gestao`, `retencao_automatica`).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/tarefas/notificar-atrasos": {
+      "post": {
+        "tags": [
+          "Agendador"
+        ],
+        "summary": "Passagem de 15 minutos: atrasos, críticos, e-mail e prazos de guarda.",
+        "security": [
+          {
+            "segredoDoAgendador": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/tarefas/gerar-preventivas": {
+      "post": {
+        "tags": [
+          "Agendador"
+        ],
+        "summary": "Gera os chamados preventivos vencidos.",
+        "security": [
+          {
+            "segredoDoAgendador": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Agendador"
+        ],
+        "summary": "O mesmo, para o agendador da Vercel (só GET).",
+        "security": [
+          {
+            "segredoDoAgendador": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/tarefas/atrasos-pendentes": {
+      "get": {
+        "tags": [
+          "Agendador"
+        ],
+        "summary": "Atrasos ainda não avisados.",
+        "security": [
+          {
+            "segredoDoAgendador": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/tarefas/saude": {
+      "get": {
+        "tags": [
+          "Agendador"
+        ],
+        "summary": "Situação de cada tarefa agendada.",
+        "security": [
+          {
+            "segredoDoAgendador": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/operacao/agendador": {
+      "get": {
+        "tags": [
+          "Operação"
+        ],
+        "summary": "Situação das tarefas, para o painel (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/operacao/armazenamento": {
+      "get": {
+        "tags": [
+          "Operação"
+        ],
+        "summary": "Uso do banco e aviso aos 70% (gestão).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/operacao/erros": {
+      "get": {
+        "tags": [
+          "Operação"
+        ],
+        "summary": "Erros de servidor e de tela dos últimos 30 dias (administração).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/operacao/telemetria": {
+      "get": {
+        "tags": [
+          "Operação"
+        ],
+        "summary": "Contadores de uso e desempenho (administração).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/operacao/retencao": {
+      "get": {
+        "tags": [
+          "Operação"
+        ],
+        "summary": "Prazos de guarda: se estão ligados e quanto venceria (administração).",
+        "security": [
+          {
+            "cookieSessao": []
+          },
+          {
+            "bearerSessao": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "429": {
+            "$ref": "#/components/responses/LimiteDePedidos"
+          }
+        }
+      }
+    },
+    "/telemetria": {
+      "post": {
+        "tags": [
+          "Monitoramento"
+        ],
+        "summary": "Contadores anônimos de uso (sem login; teto por cliente).",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/telemetria/erro": {
+      "post": {
+        "tags": [
+          "Monitoramento"
+        ],
+        "summary": "Erro de tela, sem pessoa (sem login).",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieSessao": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "conserva_sessao",
+        "description": "Sessão da tela (HttpOnly). Escrita exige também o cabeçalho X-Conserva: 1."
+      },
+      "bearerSessao": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "O mesmo token, para scripts."
+      },
+      "segredoDoAgendador": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "CRON_SECRET da Vercel, só para /tarefas."
+      }
+    },
+    "schemas": {
+      "Erro": {
+        "type": "object",
+        "required": [
+          "erro"
+        ],
+        "properties": {
+          "erro": {
+            "type": "object",
+            "required": [
+              "mensagem"
+            ],
+            "properties": {
+              "mensagem": {
+                "type": "string"
+              },
+              "codigo": {
+                "type": "string",
+                "examples": [
+                  "VALIDACAO",
+                  "ACESSO_NEGADO",
+                  "TRANSICAO_INVALIDA"
+                ]
+              },
+              "detalhes": {}
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Erro": {
+        "description": "Recusa explicada (400, 401, 403, 404, 409, 422).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "LimiteDePedidos": {
+        "description": "Passou de 300 pedidos no minuto (LIMITE_DE_PEDIDOS); veja Retry-After.",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      }
+    }
+  }
+}

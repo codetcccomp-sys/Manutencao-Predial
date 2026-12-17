@@ -89,6 +89,19 @@ passam no CI e falham também sem a mudança em curso, então a causa é do ambi
 | Contas | Trocar o próprio nome pela administração atualiza o cabeçalho | `frontend/testes/Usuarios.test.jsx` | ao trocar o próprio nome, o cabeçalho acompanha |
 | LGPD | Anonimizar preserva o chamado | `backend/tests/anonimizacao.test.js` | preserva o chamado que a pessoa abriu |
 | LGPD | Ninguém anonimiza a si mesmo | `backend/tests/anonimizacao.test.js` | ninguém anonimiza a própria conta |
+| LGPD | Retenção desligada só conta, não apaga | `backend/tests/retencao.test.js` | só conta o que venceria, e não apaga nada |
+| LGPD | Chamado concluído há 5+ anos é descartado com o que depende dele | `backend/tests/retencao.test.js` | descarta o chamado concluído há mais de 5 anos, com histórico e comentários |
+| LGPD | Cancelado vence pela data do cancelamento | `backend/tests/retencao.test.js` | descarta o cancelado há mais de 5 anos, pela data do cancelamento |
+| LGPD | Encerrado há menos de 5 anos e chamado em aberto ficam | `backend/tests/retencao.test.js` | guarda o encerrado há menos de 5 anos e o que está em aberto |
+| LGPD | Chamado com anexo no Storage não é descartado | `backend/tests/retencao.test.js` | guarda o chamado com anexo fora do banco: a linha sairia e o arquivo ficaria |
+| LGPD | Conta desligada há 2+ anos é anonimizada | `backend/tests/retencao.test.js` | anonimiza a conta desligada há mais de 2 anos, e não a desligada há 1 |
+| LGPD | Desativar grava a data do desligamento | `backend/tests/retencao.test.js` | desativar pela tela grava a data, e reativar a apaga |
+| LGPD | A rotina roda uma vez por dia | `backend/tests/retencao.test.js` | a passagem de 15 minutos aplica só se a última passou de 24 horas |
+| LGPD | A passagem do agendador dispara a rotina | `backend/tests/retencao.test.js` | a passagem do agendador (/tarefas/notificar-atrasos) dispara a rotina |
+| LGPD | A administração vê quanto venceria antes de ligar | `backend/tests/retencao.test.js` | GET /operacao/retencao diz se está ligada e quanto venceria; só para a administração |
+| LGPD | A tela diz quanto venceria hoje | `frontend/testes/PrazosDeGuarda.test.jsx` | diz quanto venceria hoje antes de ligar |
+| LGPD | Ligar os prazos de guarda pede confirmação | `frontend/testes/PrazosDeGuarda.test.jsx` | ligar pede confirmação, e só grava depois dela |
+| LGPD | Desistir na confirmação não grava | `frontend/testes/PrazosDeGuarda.test.jsx` | desistir na confirmação não grava nada |
 
 ## 3. Chamado: abertura, edição, conversa e busca
 
@@ -463,6 +476,7 @@ com o que cobre.
 | Arquivo | O que cobre |
 | --- | --- |
 | `backend/tests/anexosStorage.test.js` | Anexos no Supabase Storage (ver a seção 3) |
+| `backend/tests/contratoDaApi.test.js` | O contrato `docs/api/openapi.json` e as rotas do Express andam juntos: rota sem contrato, contrato sem rota e operação sem resumo, grupo ou autenticação falham |
 | `backend/tests/empacotamento.test.js` | Nenhum `require` do código da API recebe variável, e todo arquivo de rotas é alcançável por `require` literal a partir de `api/index.js` (é o que a Vercel empacota; `require(variavel)` passa nos testes e derruba a API publicada) |
 | `backend/tests/conferirPublicacao.test.js` | A conferência pós-deploy (`scripts/conferir-publicacao.js`, workflow `publicacao.yml`) deixa passar a API que funciona e acusa roteador com 500, agendador sem segredo, API sem resposta e banco de produção/demonstração trocado; lê a API de cada site do `vercel.json` dele; com o segredo, acusa tarefa agendada parada (`/tarefas/saude`, que só abre com ele) e segredo recusado |
 | `backend/tests/mutacoesEmDia.test.js` | Toda mutação de `tests/mutacao.js` ainda encontra no código o trecho que desfaz (mutação desatualizada não vigia nada) |

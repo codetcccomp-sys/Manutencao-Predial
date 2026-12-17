@@ -13,6 +13,7 @@ import MostrarMais from '../components/ui/MostrarMais';
 import CadastrosPendentes from '../components/CadastrosPendentes';
 import ExigenciaDoisFatores from '../components/ExigenciaDoisFatores';
 import LimiteDeAnexos from '../components/LimiteDeAnexos';
+import PrazosDeGuarda from '../components/PrazosDeGuarda';
 import ErrosDoSistema from '../components/ErrosDoSistema';
 import UsoEDesempenho from '../components/UsoEDesempenho';
 import { MINIMO_SENHA } from '../dominio/senha';
@@ -194,6 +195,8 @@ function Usuarios() {
 
       <LimiteDeAnexos />
 
+      {ehAdministrador && <PrazosDeGuarda />}
+
       <form onSubmit={criar} className="bg-superficie rounded-lg border border-borda shadow-sm p-6 grid gap-3">
         <h2 className="font-medium text-navy">Cadastrar usuário</h2>
 
@@ -367,7 +370,7 @@ function Usuarios() {
                   <span className="text-xs text-tinta-2">—</span>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    <Botao variante="discreta" tamanho="sm" onClick={() => abrirRenomear(u)} aria-label={`Trocar o nome de ${u.nome}`}>
+                    <Botao variante="discreta" tamanho="sm" onClick={() => abrirRenomear(u)} aria-label={`Trocar nome de ${u.nome}`}>
                       Trocar nome
                     </Botao>
                     <Botao

@@ -181,7 +181,29 @@ async function atualizar(id, { nome, perfil, ativo }, autor) {
     params
   );
 
+  if (ativo !== undefined) await marcarDesligamento(id, ativo);
+
   return rows[0];
+}
+
+/**
+ * Quando a conta foi desligada, para a retenção (2 anos, docs/lgpd.md §2). Reativar apaga a data;
+ * desativar de novo uma conta já desativada não a move.
+ *
+ * Consulta à parte, e tolerante à coluna ausente (42703): até `npm run migrate` aplicar a 034 na
+ * produção, desativar pela tela tem de continuar funcionando.
+ */
+async function marcarDesligamento(id, ativo) {
+  try {
+    await pool.query(
+      `UPDATE usuario SET desativado_em = CASE WHEN $2 THEN NULL ELSE COALESCE(desativado_em, now()) END
+        WHERE id = $1`,
+      [id, ativo]
+    );
+  } catch (err) {
+    if (err.code !== '42703') throw err;
+    console.error('[usuarios] sem a coluna desativado_em (migração 034 pendente):', err.message);
+  }
 }
 
 /**

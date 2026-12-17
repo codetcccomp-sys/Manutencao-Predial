@@ -4,6 +4,7 @@ const criticosService = require('../services/criticos.service');
 const preventivaService = require('../services/preventiva.service');
 const execucoes = require('../services/execucoes.service');
 const conferenciaEmail = require('../services/conferenciaEmail.service');
+const retencao = require('../services/retencao.service');
 const { autenticarAgendador } = require('../middlewares/cron');
 const { asyncHandler } = require('../utils/asyncHandler');
 
@@ -33,6 +34,7 @@ router.post(
     }));
     // De hora em hora, aproveitando a passagem: o login no servidor de e-mail ainda vale?
     await conferenciaEmail.conferirSeVencida();
+    await retencao.aplicarSeVencida();
     res.json(resultado);
   })
 );

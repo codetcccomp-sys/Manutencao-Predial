@@ -260,7 +260,7 @@ describe('Trocar o nome de uma conta (administração)', () => {
     montar();
     api.patch.mockResolvedValueOnce({ data: { usuario: { ...PESSOAS[1], nome: 'Bruno Lima' } } });
 
-    await usuario.click((await screen.findAllByRole('button', { name: 'Trocar o nome de Bruno' }))[0]);
+    await usuario.click((await screen.findAllByRole('button', { name: 'Trocar nome de Bruno' }))[0]);
     const janela = screen.getByRole('dialog');
     const campo = within(janela).getByLabelText(/^Nome/);
     expect(campo).toHaveValue('Bruno');
@@ -278,7 +278,7 @@ describe('Trocar o nome de uma conta (administração)', () => {
     montar();
     api.patch.mockResolvedValueOnce({ data: { usuario: { ...PESSOAS[0], nome: 'Ana Paula' } } });
 
-    await usuario.click((await screen.findAllByRole('button', { name: 'Trocar o nome de Ana' }))[0]);
+    await usuario.click((await screen.findAllByRole('button', { name: 'Trocar nome de Ana' }))[0]);
     const janela = screen.getByRole('dialog');
     const campo = within(janela).getByLabelText(/^Nome/);
     await usuario.clear(campo);

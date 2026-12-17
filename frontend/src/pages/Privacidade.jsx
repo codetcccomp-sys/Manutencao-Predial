@@ -118,8 +118,9 @@ function Privacidade() {
           <li>Erros técnicos do sistema: apagados em 30 dias. Contadores de uso e desempenho: em 90 dias.</li>
           <li>
             Contas e chamados (com histórico, comentários, fotos e avaliações): ficam guardados. O
-            projeto prevê guardar os chamados por 5 anos depois de concluídos e anonimizar as contas 2
-            anos depois do desligamento, mas o sistema ainda não faz isso sozinho.
+            projeto prevê guardar os chamados por 5 anos depois de encerrados e anonimizar as contas 2
+            anos depois do desligamento. O sistema faz isso sozinho só quando a administração liga essa
+            rotina; enquanto ela está desligada, nada é apagado.
           </li>
         </ul>
       </Secao>

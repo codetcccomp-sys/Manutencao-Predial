@@ -125,11 +125,16 @@ não dado sobre a pessoa: o que interessa ali é o que foi feito no prédio. A
 conta segue prazo mais curto porque o que ela guarda — nome e e-mail — é
 sobre a pessoa e nada mais.
 
-**Nenhum dos dois prazos é executado automaticamente hoje.** A anonimização de
-conta existe como procedimento sob pedido (seção 5); o descarte de chamados
-antigos não existe, e nada no sistema apaga chamado. Quando o piloto chegar
-a cinco anos, isso precisará de código — o que é um problema de 2031, mas
-ficar escrito evita que vire surpresa.
+**Os dois prazos têm rotina, desligada por padrão** (`services/retencao.service.js`, desde
+14/12/2026). Uma vez por dia, na passagem de 15 minutos do agendador, ela conta os chamados
+encerrados (concluídos ou cancelados) há mais de 5 anos e as contas desligadas há mais de 2, e
+grava os números na tarefa "Prazos de guarda" (`execucao_tarefa`). **Só apaga com a chave
+`retencao_automatica` ligada pela administração**: aí descarta até 100 chamados por dia (com
+histórico, comentários, avaliação, materiais, anexos e avisos) e anonimiza as contas vencidas pelo
+mesmo caminho do pedido de remoção (seção 5). Chamado com anexo no Storage espera: a linha sairia e
+o arquivo ficaria. A data do desligamento é `usuario.desativado_em` (migração 034), gravada ao
+desativar pela tela; quem já estava desligado na migração conta a partir dela. Ligar é decisão do
+responsável (seção 4): o descarte não tem volta.
 
 ---
 
