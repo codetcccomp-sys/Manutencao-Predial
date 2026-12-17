@@ -476,6 +476,7 @@ com o que cobre.
 | Arquivo | O que cobre |
 | --- | --- |
 | `backend/tests/anexosStorage.test.js` | Anexos no Supabase Storage (ver a seção 3) |
+| `backend/tests/semCorpo.test.js` | Toda rota de escrita do contrato, chamada sem corpo, responde abaixo de 500 (no Express 5 o corpo ausente chega indefinido) |
 | `backend/tests/contratoDaApi.test.js` | O contrato `docs/api/openapi.json` e as rotas do Express andam juntos: rota sem contrato, contrato sem rota e operação sem resumo, grupo ou autenticação falham |
 | `backend/tests/empacotamento.test.js` | Nenhum `require` do código da API recebe variável, e todo arquivo de rotas é alcançável por `require` literal a partir de `api/index.js` (é o que a Vercel empacota; `require(variavel)` passa nos testes e derruba a API publicada) |
 | `backend/tests/conferirPublicacao.test.js` | A conferência pós-deploy (`scripts/conferir-publicacao.js`, workflow `publicacao.yml`) deixa passar a API que funciona e acusa roteador com 500, agendador sem segredo, API sem resposta e banco de produção/demonstração trocado; lê a API de cada site do `vercel.json` dele; com o segredo, acusa tarefa agendada parada (`/tarefas/saude`, que só abre com ele) e segredo recusado |

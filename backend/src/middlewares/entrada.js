@@ -52,13 +52,17 @@ function idsInteiros(router) {
 /**
  * Filtro de consulta é sempre um texto só.
  *
- * `?busca=a&busca=b` e `?busca[x]=1` chegam como lista e como objeto. Nenhuma
- * rota usa essas formas, e o código que espera texto (`.trim()`, comparação
- * com enum) quebrava com elas.
+ * `?busca=a&busca=b` chega como lista. Nenhuma rota usa essa forma, e o código
+ * que espera texto (`.trim()`, comparação com enum) quebrava com ela.
+ *
+ * `?busca[x]=1` virava objeto no Express 4. No 5, o leitor de consulta padrão
+ * não monta objeto e a chave chega literal ("busca[x]"): a rota a ignoraria em
+ * silêncio, e quem mandou acharia que filtrou. Colchete na chave é recusado do
+ * mesmo jeito que antes.
  */
 function consultaSimples(req, res, next) {
   for (const [chave, valor] of Object.entries(req.query)) {
-    if (typeof valor !== 'string') {
+    if (typeof valor !== 'string' || /[[\]]/.test(chave)) {
       return next(new AppError(`Filtro "${chave}" repetido ou em formato inválido.`, 400, 'CONSULTA_INVALIDA'));
     }
   }

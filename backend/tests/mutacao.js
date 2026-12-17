@@ -1546,8 +1546,22 @@ const MUTACOES = [
   {
     descricao: "entrada: filtro repetido ou aninhado volta a chegar às rotas",
     arquivo: "src/middlewares/entrada.js",
-    de: "    if (typeof valor !== 'string') {",
+    de: "    if (typeof valor !== 'string' || /[[\\]]/.test(chave)) {",
     para: "    if (false) {",
+    spec: "tests/entradaMalformada.test.js",
+  },
+  {
+    descricao: "entrada: no Express 5, pedido sem corpo volta a responder 500",
+    arquivo: "src/app.js",
+    de: "  if (req.body === undefined) req.body = {};\n",
+    para: "",
+    spec: "tests/semCorpo.test.js",
+  },
+  {
+    descricao: "entrada: no Express 5, filtro com colchete na chave volta a ser ignorado em silêncio",
+    arquivo: "src/middlewares/entrada.js",
+    de: "    if (typeof valor !== 'string' || /[[\\]]/.test(chave)) {",
+    para: "    if (typeof valor !== 'string') {",
     spec: "tests/entradaMalformada.test.js",
   },
   {

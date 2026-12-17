@@ -13,11 +13,10 @@ const app = require('../src/app');
 const CONTRATO = JSON.parse(fs.readFileSync(path.join(__dirname, '../../docs/api/openapi.json'), 'utf8'));
 const METODOS = ['get', 'post', 'put', 'patch', 'delete'];
 
-// O prefixo de um roteador montado com app.use('/chamados', ...), tirado da expressão que o Express
-// guarda (Express 4: `^\/chamados\/?(?=\/|$)`).
+// O prefixo de um roteador montado com app.use('/chamados', ...). O Express 5 guarda o caminho
+// como foi escrito (`rawPath`); o '/' de um middleware geral não é prefixo.
 function prefixo(camada) {
-  const achado = camada.regexp?.source.match(/^\^\\\/(.*?)\\\/\?\(\?=\\\/\|\$\)/);
-  return achado ? `/${achado[1].replace(/\\\//g, '/').replace(/\\-/g, '-')}` : '';
+  return typeof camada.rawPath === 'string' && camada.rawPath !== '/' ? camada.rawPath : '';
 }
 
 function rotasDoExpress() {
@@ -33,7 +32,7 @@ function rotasDoExpress() {
         andar(camada.handle.stack, base + prefixo(camada));
       }
     }
-  })(app._router.stack, '');
+  })(app.router.stack, '');
   return [...new Set(rotas)].sort();
 }
 
@@ -49,8 +48,8 @@ function rotasDoContrato() {
 
 describe('Contrato da API (docs/api/openapi.json)', () => {
   it('a leitura das rotas do Express acha os roteadores todos', () => {
-    // Se a forma interna do Express mudar (Express 5), a leitura volta vazia e o teste de baixo
-    // passaria comparando nada com nada.
+    // A leitura usa a forma interna do Express (5: `app.router`, `rawPath`). Se ela mudar numa
+    // versão nova, a lista volta vazia e os testes de baixo passariam comparando nada com nada.
     const rotas = rotasDoExpress();
     expect(rotas.length).toBeGreaterThan(100);
     expect(rotas).toContain('PATCH /chamados/{id}/estado');
