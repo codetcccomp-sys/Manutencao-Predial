@@ -111,7 +111,13 @@ describe('Conferência pós-deploy', () => {
     }
 
     beforeAll(async () => {
-      await pool.query("DELETE FROM execucao_tarefa WHERE tarefa IN ('notificar-atrasos', 'gerar-preventivas', 'conferir-email')");
+      await pool.query(
+        "DELETE FROM execucao_tarefa WHERE tarefa IN ('notificar-atrasos', 'gerar-preventivas', 'conferir-email', 'aplicar-retencao')"
+      );
+      // Os prazos de guarda rodam dentro da passagem de 15 minutos (retencao.service); aqui ficam em
+      // dia de antemão, para os casos abaixo falarem só das outras tarefas. Num banco novo (o do CI)
+      // não haveria passagem nenhuma, e a conferência acusaria "nunca".
+      await passagem('aplicar-retencao', 60);
     });
 
     afterAll(async () => {
