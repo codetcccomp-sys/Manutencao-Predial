@@ -7,7 +7,7 @@
  * que aconteceu, para ninguém descobrir meses depois, pelo teto da exportação,
  * que a limpeza parou de funcionar.
  */
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 module.exports = async function limparDepoisDosTestes() {
   const {

@@ -19,7 +19,7 @@
  * As mutações em migração recriam um banco descartável (smp_mutacao) e
  * migram nele, porque a função alterada só muda depois de aplicada.
  */
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 

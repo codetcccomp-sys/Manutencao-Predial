@@ -29,7 +29,7 @@
  *                                                    marca num banco vazio
  * Sai com 0 se pode seguir e com 1 se recusou.
  */
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 // A referência do projeto Supabase da produção. É um identificador, não uma
 // credencial: aparece em toda URL do projeto, inclusive nas públicas.
